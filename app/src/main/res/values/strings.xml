@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">NEXORA AI</string>
+    <string name="accessibility_service_label">NEXORA AI Screen Assistant</string>
+    <string name="accessibility_service_description">Optional user-enabled assistant that reports active app context for approved NEXORA AI workflows. It never reads passwords, OTPs, or banking screens and can be stopped immediately via Emergency Stop.</string>
+    <string name="nav_home">Assistant</string>
+    <string name="nav_voice">Voice</string>
+    <string name="nav_control">Control</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_security">Security</string>
+    <string name="orb_cd">NEXORA AI neural orb</string>
+    <string name="tagline">Your Personal AI. Your Control Center.</string>
+</resources>
