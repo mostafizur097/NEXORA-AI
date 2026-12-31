@@ -14,10 +14,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.PlaylistAddCheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -125,7 +125,7 @@ fun TaskPlannerScreen(
                         onClick = { vm.applyPlanToTasks() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.PlaylistAddCheck, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Rounded.PlaylistAddCheck, contentDescription = null)
                         Spacer(modifier = Modifier.padding(3.dp))
                         Text("Save All Steps to Tasks")
                     }

@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -158,7 +158,7 @@ fun ControlHubScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = sem.cyan)
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = sem.cyan)
                 Text("Media Volume: ${telemetry.mediaVolume}/${telemetry.maxMediaVolume}", style = MaterialTheme.typography.bodyMedium)
             }
             Slider(

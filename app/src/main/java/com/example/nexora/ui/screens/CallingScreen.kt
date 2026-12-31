@@ -16,12 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -141,7 +141,7 @@ fun CallingScreen(
                         }
                     ) {
                         Icon(
-                            Icons.Rounded.VolumeUp,
+                            Icons.AutoMirrored.Rounded.VolumeUp,
                             contentDescription = "Toggle speaker",
                             tint = if (speakerOn) sem.cyan else MaterialTheme.colorScheme.onSurface
                         )

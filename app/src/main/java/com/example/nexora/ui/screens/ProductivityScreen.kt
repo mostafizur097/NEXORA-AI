@@ -13,11 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.NoteAdd
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.Button
@@ -194,7 +194,7 @@ fun ProductivityScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Rounded.NoteAdd, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Rounded.NoteAdd, contentDescription = null)
                             Spacer(modifier = Modifier.padding(3.dp))
                             Text("Save Note")
                         }

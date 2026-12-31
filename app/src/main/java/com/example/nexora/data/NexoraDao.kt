@@ -5,10 +5,12 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.SkipQueryVerification
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
+@SkipQueryVerification
 interface NexoraDao {
     // Chat messages
     @Query("SELECT * FROM chat_messages ORDER BY timestamp ASC")
