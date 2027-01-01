@@ -125,7 +125,8 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             } else {
-                val vm: NexoraViewModel = viewModel()
+                val factory = remember(application) { NexoraViewModel.factory(application) }
+                val vm: NexoraViewModel = viewModel(factory = factory)
                 val settings by vm.settings.collectAsStateWithLifecycle()
 
                 NexoraTheme(darkTheme = settings.darkTheme) {

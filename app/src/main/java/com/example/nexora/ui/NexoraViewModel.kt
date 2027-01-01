@@ -3,6 +3,8 @@ package com.example.nexora.ui
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.nexora.ai.AiBrainRepository
 import com.example.nexora.ai.OfflineAction
@@ -65,9 +67,9 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     private val tag = "NexoraViewModel"
 
     val preferences = NexoraPreferences(appContext)
-    private val db = NexoraDatabase.getInstance(appContext)
-    private val repository = NexoraRepository(db.nexoraDao())
+    private val repository = NexoraRepository(appContext)
     private val aiBrain = AiBrainRepository()
+    val storageStatus: StateFlow<String> = repository.storageMode
 
     val settings: StateFlow<UserSettings> = preferences.settingsFlow
         .catch { e ->
@@ -793,5 +795,15 @@ Summarize what this public site appears to do, its observed security header post
     override fun onCleared() {
         super.onCleared()
         voiceManager.release()
+    }
+
+    companion object {
+        fun factory(application: Application): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return NexoraViewModel(application) as T
+                }
+            }
     }
 }

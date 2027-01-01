@@ -51,12 +51,18 @@ object CrashGuard {
     }
 
     private fun saveCrash(context: Context, threadName: String, throwable: Throwable) {
+        val rootCause = generateSequence(throwable) { it.cause }.last()
         val sw = StringWriter()
         throwable.printStackTrace(PrintWriter(sw))
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL} | Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-        val summary = "${throwable.javaClass.name}: ${throwable.message ?: "(no message)"}"
-        val trace = "Device: $deviceInfo\nTime: $time\nThread: $threadName\n\n${sw.toString().take(4000)}"
+        val rootLine = "${rootCause.javaClass.name}: ${rootCause.message ?: "(no message)"}"
+        val summary = if (rootCause !== throwable) {
+            "Root: $rootLine\nTop: ${throwable.javaClass.name}: ${throwable.message ?: ""}"
+        } else {
+            rootLine
+        }
+        val trace = "Device: $deviceInfo\nTime: $time\nThread: $threadName\nRoot Cause: $rootLine\n\n${sw.toString().take(4000)}"
 
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit()
@@ -109,6 +115,8 @@ object CrashGuard {
             if (dsFile.exists()) dsFile.delete()
             // Remove Room DB files if corrupt
             appCtx.deleteDatabase("nexora_ai_v1.db")
+            appCtx.getSharedPreferences("nexora_prefs_mirror", Context.MODE_PRIVATE).edit().clear().commit()
+            appCtx.getSharedPreferences("nexora_local_json_store", Context.MODE_PRIVATE).edit().clear().commit()
             clearLastCrash(appCtx)
         } catch (t: Throwable) {
             Log.e(TAG, "Failed resetting local app state", t)

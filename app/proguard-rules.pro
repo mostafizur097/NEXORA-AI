@@ -21,3 +21,10 @@
 #-renamesourcefileattribute SourceFile
 
 -keep class androidx.concurrent.futures.** { *; }
+-keep class com.example.nexora.ui.NexoraViewModel { *; }
+-keep class com.example.nexora.data.NexoraDatabase { *; }
+-keep class com.example.nexora.data.NexoraDatabase_Impl { *; }
+-keep class com.example.nexora.data.NexoraDao_Impl { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.sqlite.** { *; }
+-keep class androidx.datastore.** { *; }

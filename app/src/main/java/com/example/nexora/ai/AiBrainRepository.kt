@@ -95,22 +95,24 @@ Safety rules:
         systemInstruction = content { text(sysInstruction) }
     )
 
-    private val planSchema = Schema.obj(
-        properties = mapOf(
-            "summary" to Schema.string(description = "One-sentence goal summary in the user's language"),
-            "language" to Schema.string(description = "ISO code: bn or en"),
-            "steps" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "stepNumber" to Schema.integer(),
-                        "action" to Schema.string(description = "Short action title"),
-                        "detail" to Schema.string(description = "Concrete Android or research execution detail"),
-                        "requiresApproval" to Schema.boolean()
+    private val planSchema: Schema by lazy {
+        Schema.obj(
+            properties = mapOf(
+                "summary" to Schema.string(description = "One-sentence goal summary in the user's language"),
+                "language" to Schema.string(description = "ISO code: bn or en"),
+                "steps" to Schema.array(
+                    items = Schema.obj(
+                        properties = mapOf(
+                            "stepNumber" to Schema.integer(),
+                            "action" to Schema.string(description = "Short action title"),
+                            "detail" to Schema.string(description = "Concrete Android or research execution detail"),
+                            "requiresApproval" to Schema.boolean()
+                        )
                     )
                 )
             )
         )
-    )
+    }
 
     private fun buildPlanModel(modelName: String, level: ThinkingLevel): GenerativeModel =
         Firebase.ai.generativeModel(
