@@ -43,13 +43,14 @@ class MainActivityStartupTest {
         }
 
         composeRule.onNodeWithTag("command_input").assertExists()
-        composeRule.onNodeWithTag("nav_voice").performClick()
+        composeRule.onNodeWithTag("nav_chat").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("nav_control").performClick()
+        composeRule.onNodeWithTag("chat_message_input").assertExists()
+        composeRule.onNodeWithTag("nav_agent").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("nav_memory").performClick()
+        composeRule.onNodeWithTag("nav_tools").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("nav_security").performClick()
+        composeRule.onNodeWithTag("nav_profile").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("nav_home").performClick()
         composeRule.waitForIdle()

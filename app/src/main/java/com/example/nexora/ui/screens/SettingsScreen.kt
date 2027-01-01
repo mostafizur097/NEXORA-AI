@@ -203,7 +203,7 @@ fun SettingsScreen(
                 Text("About Bhabona Ai", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("Package: com.bhaboba.ai", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
-                Text("Version: v1.1.0 (110)", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
+                Text("Version: V2.0 (110)", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
                 Text("Storage: $storageStatus", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
                 Text(
                     "Firebase AI: ${if (firebaseReady) "Initialized & Ready" else "Needs google-services.json for com.bhaboba.ai"}",
@@ -212,7 +212,7 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Your Personal AI. Your Digital Assistant. Your Control Center.\n\nAndroid Platform Note: Standard apps cannot shut down the phone, silently toggle protected system radios (Wi-Fi/Airplane), bypass OTP/CAPTCHA/biometrics, or record calls secretly. Bhabona Ai uses official Android Intents, Settings Panels, Room, Telecom roles, and transparent user approvals.",
+                    "Your Personal AI. Your Smart World.\n\nAndroid Platform Note: Standard apps cannot shut down the phone, silently toggle protected system radios (Wi-Fi/Airplane), bypass OTP/CAPTCHA/biometrics, or record calls secretly. Bhabona AI uses official Android Intents, Settings Panels, Room, Photo Picker, and transparent user approvals.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

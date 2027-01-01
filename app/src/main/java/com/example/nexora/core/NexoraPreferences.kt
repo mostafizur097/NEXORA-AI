@@ -32,20 +32,37 @@ enum class AiModelChoice(val id: String, val displayName: String, val descriptio
     FLASH_LITE("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", "Ultra-fast lightweight responses")
 }
 
+enum class VoicePersona(
+    val id: String,
+    val label: String,
+    val bnLabel: String,
+    val pitch: Float,
+    val rate: Float
+) {
+    SWEET_FEMALE("sweet_female", "Sweet Girl", "মিষ্টি কণ্ঠ", 1.14f, 0.94f),
+    SOFT_CALM("soft_calm", "Soft & Calm", "নরম ও শান্ত", 1.07f, 0.88f),
+    CHEERFUL("cheerful", "Cheerful", "প্রাণবন্ত", 1.20f, 1.02f),
+    NATURAL("natural", "Natural", "স্বাভাবিক", 1.00f, 1.00f),
+    CALM_MALE("calm_male", "Calm Male", "শান্ত পুরুষ", 0.84f, 0.95f)
+}
+
 data class UserSettings(
     val onboardingDone: Boolean = false,
     val darkTheme: Boolean = true,
     val language: NexoraLanguage = NexoraLanguage.AUTO,
     val modelChoice: AiModelChoice = AiModelChoice.HYDROGEN,
-    val speechRate: Float = 1.0f,
-    val speechPitch: Float = 1.0f,
-    val autoSpeakReplies: Boolean = false,
+    val voicePersona: VoicePersona = VoicePersona.SWEET_FEMALE,
+    val preferredVoiceName: String = "",
+    val speechRate: Float = VoicePersona.SWEET_FEMALE.rate,
+    val speechPitch: Float = VoicePersona.SWEET_FEMALE.pitch,
+    val autoSpeakReplies: Boolean = true,
     val emergencyStopActive: Boolean = false,
     val allowAppLaunch: Boolean = true,
     val allowSettingsOpen: Boolean = true,
     val allowBrowserActions: Boolean = true,
     val allowTermuxLaunch: Boolean = true,
     val allowAccessibilityContext: Boolean = false,
+    val memoryEnabled: Boolean = true,
     val userName: String = ""
 )
 
@@ -58,6 +75,8 @@ class NexoraPreferences(private val context: Context) {
         val DARK_THEME = booleanPreferencesKey("dark_theme")
         val LANGUAGE = stringPreferencesKey("language")
         val MODEL_CHOICE = stringPreferencesKey("model_choice")
+        val VOICE_PERSONA = stringPreferencesKey("voice_persona")
+        val PREFERRED_VOICE = stringPreferencesKey("preferred_voice")
         val SPEECH_RATE = floatPreferencesKey("speech_rate")
         val SPEECH_PITCH = floatPreferencesKey("speech_pitch")
         val AUTO_SPEAK = booleanPreferencesKey("auto_speak")
@@ -67,6 +86,7 @@ class NexoraPreferences(private val context: Context) {
         val ALLOW_BROWSER = booleanPreferencesKey("allow_browser")
         val ALLOW_TERMUX = booleanPreferencesKey("allow_termux")
         val ALLOW_ACCESSIBILITY = booleanPreferencesKey("allow_accessibility")
+        val MEMORY_ENABLED = booleanPreferencesKey("memory_enabled")
         val USER_NAME = stringPreferencesKey("user_name")
     }
 
@@ -96,11 +116,14 @@ class NexoraPreferences(private val context: Context) {
     private fun Preferences.toUserSettings(fallback: UserSettings): UserSettings {
         val langCode = this[Keys.LANGUAGE] ?: fallback.language.code
         val modelId = this[Keys.MODEL_CHOICE] ?: fallback.modelChoice.id
+        val personaId = this[Keys.VOICE_PERSONA] ?: fallback.voicePersona.id
         return UserSettings(
             onboardingDone = this[Keys.ONBOARDING_DONE] ?: fallback.onboardingDone,
             darkTheme = this[Keys.DARK_THEME] ?: fallback.darkTheme,
             language = NexoraLanguage.entries.firstOrNull { it.code == langCode } ?: fallback.language,
             modelChoice = AiModelChoice.entries.firstOrNull { it.id == modelId } ?: fallback.modelChoice,
+            voicePersona = VoicePersona.entries.firstOrNull { it.id == personaId } ?: fallback.voicePersona,
+            preferredVoiceName = this[Keys.PREFERRED_VOICE] ?: fallback.preferredVoiceName,
             speechRate = this[Keys.SPEECH_RATE] ?: fallback.speechRate,
             speechPitch = this[Keys.SPEECH_PITCH] ?: fallback.speechPitch,
             autoSpeakReplies = this[Keys.AUTO_SPEAK] ?: fallback.autoSpeakReplies,
@@ -110,6 +133,7 @@ class NexoraPreferences(private val context: Context) {
             allowBrowserActions = this[Keys.ALLOW_BROWSER] ?: fallback.allowBrowserActions,
             allowTermuxLaunch = this[Keys.ALLOW_TERMUX] ?: fallback.allowTermuxLaunch,
             allowAccessibilityContext = this[Keys.ALLOW_ACCESSIBILITY] ?: fallback.allowAccessibilityContext,
+            memoryEnabled = this[Keys.MEMORY_ENABLED] ?: fallback.memoryEnabled,
             userName = this[Keys.USER_NAME] ?: fallback.userName
         )
     }
@@ -119,20 +143,25 @@ class NexoraPreferences(private val context: Context) {
         return try {
             val langCode = p.getString("language", NexoraLanguage.AUTO.code) ?: NexoraLanguage.AUTO.code
             val modelId = p.getString("model_choice", AiModelChoice.HYDROGEN.id) ?: AiModelChoice.HYDROGEN.id
+            val personaId = p.getString("voice_persona", VoicePersona.SWEET_FEMALE.id) ?: VoicePersona.SWEET_FEMALE.id
+            val persona = VoicePersona.entries.firstOrNull { it.id == personaId } ?: VoicePersona.SWEET_FEMALE
             UserSettings(
                 onboardingDone = p.getBoolean("onboarding_done", false),
                 darkTheme = p.getBoolean("dark_theme", true),
                 language = NexoraLanguage.entries.firstOrNull { it.code == langCode } ?: NexoraLanguage.AUTO,
                 modelChoice = AiModelChoice.entries.firstOrNull { it.id == modelId } ?: AiModelChoice.HYDROGEN,
-                speechRate = p.getFloat("speech_rate", 1.0f),
-                speechPitch = p.getFloat("speech_pitch", 1.0f),
-                autoSpeakReplies = p.getBoolean("auto_speak", false),
+                voicePersona = persona,
+                preferredVoiceName = p.getString("preferred_voice", "") ?: "",
+                speechRate = p.getFloat("speech_rate", persona.rate),
+                speechPitch = p.getFloat("speech_pitch", persona.pitch),
+                autoSpeakReplies = p.getBoolean("auto_speak", true),
                 emergencyStopActive = p.getBoolean("emergency_stop", false),
                 allowAppLaunch = p.getBoolean("allow_app_launch", true),
                 allowSettingsOpen = p.getBoolean("allow_settings", true),
                 allowBrowserActions = p.getBoolean("allow_browser", true),
                 allowTermuxLaunch = p.getBoolean("allow_termux", true),
                 allowAccessibilityContext = p.getBoolean("allow_accessibility", false),
+                memoryEnabled = p.getBoolean("memory_enabled", true),
                 userName = p.getString("user_name", "") ?: ""
             )
         } catch (_: Throwable) {
@@ -147,6 +176,8 @@ class NexoraPreferences(private val context: Context) {
                 ?.putBoolean("dark_theme", s.darkTheme)
                 ?.putString("language", s.language.code)
                 ?.putString("model_choice", s.modelChoice.id)
+                ?.putString("voice_persona", s.voicePersona.id)
+                ?.putString("preferred_voice", s.preferredVoiceName)
                 ?.putFloat("speech_rate", s.speechRate)
                 ?.putFloat("speech_pitch", s.speechPitch)
                 ?.putBoolean("auto_speak", s.autoSpeakReplies)
@@ -156,6 +187,7 @@ class NexoraPreferences(private val context: Context) {
                 ?.putBoolean("allow_browser", s.allowBrowserActions)
                 ?.putBoolean("allow_termux", s.allowTermuxLaunch)
                 ?.putBoolean("allow_accessibility", s.allowAccessibilityContext)
+                ?.putBoolean("memory_enabled", s.memoryEnabled)
                 ?.putString("user_name", s.userName)
                 ?.apply()
         } catch (_: Throwable) {
@@ -197,6 +229,21 @@ class NexoraPreferences(private val context: Context) {
         update({ it.copy(modelChoice = choice) }) { it[Keys.MODEL_CHOICE] = choice.id }
     }
 
+    suspend fun setVoicePersona(persona: VoicePersona) {
+        update(
+            transform = { it.copy(voicePersona = persona, speechRate = persona.rate, speechPitch = persona.pitch) },
+            dsBlock = {
+                it[Keys.VOICE_PERSONA] = persona.id
+                it[Keys.SPEECH_RATE] = persona.rate
+                it[Keys.SPEECH_PITCH] = persona.pitch
+            }
+        )
+    }
+
+    suspend fun setPreferredVoiceName(voiceName: String) {
+        update({ it.copy(preferredVoiceName = voiceName) }) { it[Keys.PREFERRED_VOICE] = voiceName }
+    }
+
     suspend fun setSpeechRate(rate: Float) {
         val safe = rate.coerceIn(0.6f, 1.8f)
         update({ it.copy(speechRate = safe) }) { it[Keys.SPEECH_RATE] = safe }
@@ -233,6 +280,10 @@ class NexoraPreferences(private val context: Context) {
 
     suspend fun setAllowAccessibility(enabled: Boolean) {
         update({ it.copy(allowAccessibilityContext = enabled) }) { it[Keys.ALLOW_ACCESSIBILITY] = enabled }
+    }
+
+    suspend fun setMemoryEnabled(enabled: Boolean) {
+        update({ it.copy(memoryEnabled = enabled) }) { it[Keys.MEMORY_ENABLED] = enabled }
     }
 
     suspend fun setUserName(name: String) {

@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -100,7 +101,11 @@ fun ControlHubScreen(
         )
 
         // Super Agent Module Launch Grid
-        Text("Super Agent Modules", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Super Agent Modules",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
         val modules = listOf(
             Triple("calling", "Calling", Icons.Rounded.Call),
             Triple("browser", "Browser", Icons.Rounded.Public),
@@ -128,7 +133,14 @@ fun ControlHubScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(icon, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(24.dp))
-                            Text(label, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -142,7 +154,7 @@ fun ControlHubScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Device Controls", style = MaterialTheme.typography.titleMedium)
+                Text("Device Controls", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Button(
                     onClick = { vm.toggleFlashlight() },
                     modifier = Modifier.testTag("flashlight_toggle_button")
@@ -152,14 +164,18 @@ fun ControlHubScreen(
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.padding(3.dp))
-                    Text(if (torchOn) "Torch ON" else "Torch OFF")
+                    Text(if (torchOn) "Torch ON" else "Torch OFF", maxLines = 1, softWrap = false)
                 }
             }
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = sem.cyan)
-                Text("Media Volume: ${telemetry.mediaVolume}/${telemetry.maxMediaVolume}", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Media Volume: ${telemetry.mediaVolume}/${telemetry.maxMediaVolume}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
             Slider(
                 value = telemetry.mediaVolume.toFloat(),
@@ -177,12 +193,18 @@ fun ControlHubScreen(
                     OutlinedButton(
                         onClick = { vm.setRingerMode(mode) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                         border = BorderStroke(
                             1.dp,
                             if (active) sem.cyan else sem.glassBorder
                         )
                     ) {
-                        Text(label, maxLines = 1)
+                        Text(
+                            label,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = if (active) sem.cyan else MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
@@ -195,11 +217,15 @@ fun ControlHubScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Rounded.Brightness6, contentDescription = null, tint = sem.cyan)
-                    Text("Brightness (${(telemetry.brightness * 100) / 255}%)", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Brightness (${(telemetry.brightness * 100) / 255}%)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
                 if (!telemetry.canWriteSettings) {
                     OutlinedButton(onClick = { SystemUtils.openWriteSettingsPermission(context) }) {
-                        Text("Allow")
+                        Text("Allow", color = sem.cyan)
                     }
                 }
             }
@@ -249,6 +275,7 @@ fun ControlHubScreen(
                             onClick = { SystemUtils.openSettingsAction(context, action) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = BorderStroke(1.dp, sem.glassBorder),
                             modifier = Modifier.weight(1f)
                         ) {
@@ -258,7 +285,7 @@ fun ControlHubScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = sem.cyan)
-                                Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                                Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                             }
                         }
                     }

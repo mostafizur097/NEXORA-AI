@@ -21,11 +21,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -56,12 +58,14 @@ fun GlassCard(
         sem.glassFill
     }
 
+    val contentColor = MaterialTheme.colorScheme.onSurface
     if (onClick != null) {
         Surface(
             onClick = onClick,
             modifier = modifier,
             shape = shape,
             color = surfaceColor,
+            contentColor = contentColor,
             border = border,
             tonalElevation = 0.dp
         ) {
@@ -72,6 +76,7 @@ fun GlassCard(
             modifier = modifier,
             shape = shape,
             color = surfaceColor,
+            contentColor = contentColor,
             border = border,
             tonalElevation = 0.dp
         ) {
@@ -106,7 +111,7 @@ fun StatusPill(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (sem.isDark) dotColor else MaterialTheme.colorScheme.onSurface,
+                color = if (sem.isDark) dotColor.copy(alpha = 0.98f) else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false
@@ -165,44 +170,63 @@ fun NexoraAmbientBackdrop(
     val baseBrush = if (sem.isDark) {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFF0A142D),
-                Color(0xFF060B18),
-                Color(0xFF030712)
+                Color(0xFF150D26),
+                Color(0xFF0D0917),
+                Color(0xFF080610)
             )
         )
     } else {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFFE9F2FF),
-                Color(0xFFF3F7FE),
-                Color(0xFFF8FAFF)
+                Color(0xFFF3ECFF),
+                Color(0xFFF8F5FF),
+                Color(0xFFFCFaff)
             )
         )
     }
-    val topGlow = if (sem.isDark) {
+    val topVioletGlow = if (sem.isDark) {
         Brush.radialGradient(
             colors = listOf(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                sem.cyan.copy(alpha = 0.08f),
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+                Color(0xFF4C1D95).copy(alpha = 0.14f),
                 Color.Transparent
             ),
-            radius = 900f
+            radius = 960f
         )
     } else {
         Brush.radialGradient(
             colors = listOf(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.11f),
                 Color.Transparent
             ),
             radius = 850f
         )
     }
-    Box(
-        modifier = modifier
-            .background(baseBrush)
-            .background(topGlow),
-        content = content
-    )
+    val bottomAquaGlow = if (sem.isDark) {
+        Brush.radialGradient(
+            colors = listOf(
+                sem.cyan.copy(alpha = 0.08f),
+                Color.Transparent
+            ),
+            radius = 780f
+        )
+    } else {
+        Brush.radialGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color.Transparent
+            )
+        )
+    }
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        Box(
+            modifier = modifier
+                .background(baseBrush)
+                .background(topVioletGlow)
+                .background(bottomAquaGlow),
+            content = content
+        )
+    }
 }
 
 @Composable

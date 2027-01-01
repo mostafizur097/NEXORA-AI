@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 private val NexoraDarkColors = darkColorScheme(
-    primary = ElectricBlue,
+    primary = NeonPurple,
     onPrimary = Color.White,
     primaryContainer = ElectricBlueSoft,
     onPrimaryContainer = TextIce,
@@ -24,8 +24,8 @@ private val NexoraDarkColors = darkColorScheme(
     onSecondary = VoidNavy,
     secondaryContainer = CyanSoft,
     onSecondaryContainer = NeonCyan,
-    tertiary = SignalMint,
-    onTertiary = VoidNavy,
+    tertiary = ElectricBlue,
+    onTertiary = Color.White,
     background = VoidNavy,
     onBackground = TextIce,
     surface = DeepNavy,
@@ -37,23 +37,23 @@ private val NexoraDarkColors = darkColorScheme(
     surfaceContainer = GlassNavy,
     surfaceContainerHigh = ElevatedNavy,
     outline = HairlineNavy,
-    outlineVariant = HairlineNavy.copy(alpha = 0.55f),
+    outlineVariant = HairlineNavy.copy(alpha = 0.6f),
     error = SignalCoral,
     onError = Color.White,
-    errorContainer = Color(0xFF3E161B),
-    onErrorContainer = Color(0xFFFFB3B8)
+    errorContainer = Color(0xFF3A1624),
+    onErrorContainer = Color(0xFFFFC1CE)
 )
 
 private val NexoraLightColors = lightColorScheme(
-    primary = LightBlue,
+    primary = LightPurple,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD8E6FD),
+    primaryContainer = Color(0xFFE9DDFF),
     onPrimaryContainer = LightText,
     secondary = LightCyan,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFF2F5),
-    onSecondaryContainer = Color(0xFF003B42),
-    tertiary = Color(0xFF008A45),
+    secondaryContainer = Color(0xFFCFF4FB),
+    onSecondaryContainer = Color(0xFF003844),
+    tertiary = LightBlue,
     onTertiary = Color.White,
     background = LightCanvas,
     onBackground = LightText,
@@ -64,11 +64,13 @@ private val NexoraLightColors = lightColorScheme(
     surfaceContainerLowest = LightCanvas,
     surfaceContainerLow = LightSurface,
     surfaceContainer = LightCard,
-    surfaceContainerHigh = Color(0xFFE0ECFB),
+    surfaceContainerHigh = Color(0xFFE2E8FF),
     outline = LightBorder,
-    outlineVariant = LightBorder.copy(alpha = 0.6f),
+    outlineVariant = LightBorder.copy(alpha = 0.65f),
     error = Color(0xFFC62828),
-    onError = Color.White
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE5E8),
+    onErrorContainer = Color(0xFF69000E)
 )
 
 val NexoraShapes = Shapes(
@@ -83,6 +85,8 @@ data class NexoraSemanticColors(
     val warning: Color,
     val danger: Color,
     val cyan: Color,
+    val electricBlue: Color,
+    val neonPurple: Color,
     val glassFill: Color,
     val glassBorder: Color,
     val isDark: Boolean
@@ -94,7 +98,9 @@ val LocalNexoraColors = staticCompositionLocalOf {
         warning = SignalAmber,
         danger = SignalCoral,
         cyan = NeonCyan,
-        glassFill = GlassNavy.copy(alpha = 0.78f),
+        electricBlue = ElectricBlue,
+        neonPurple = NeonPurple,
+        glassFill = GlassNavy.copy(alpha = 0.80f),
         glassBorder = HairlineNavy,
         isDark = true
     )
@@ -112,17 +118,21 @@ fun NexoraTheme(
             warning = SignalAmber,
             danger = SignalCoral,
             cyan = NeonCyan,
-            glassFill = GlassNavy.copy(alpha = 0.80f),
+            electricBlue = ElectricBlue,
+            neonPurple = NeonPurple,
+            glassFill = GlassNavy.copy(alpha = 0.82f),
             glassBorder = HairlineNavy.copy(alpha = 0.85f),
             isDark = true
         )
     } else {
         NexoraSemanticColors(
-            success = Color(0xFF00A152),
-            warning = Color(0xFFD98200),
+            success = Color(0xFF008A45),
+            warning = Color(0xFFC97800),
             danger = Color(0xFFD32F2F),
             cyan = LightCyan,
-            glassFill = LightSurface.copy(alpha = 0.92f),
+            electricBlue = LightBlue,
+            neonPurple = LightPurple,
+            glassFill = LightSurface.copy(alpha = 0.94f),
             glassBorder = LightBorder,
             isDark = false
         )

@@ -1,6 +1,7 @@
 package com.example.nexora.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,15 +39,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.R
 import com.example.nexora.core.NexoraLanguage
 import com.example.nexora.ui.components.GlassCard
 import com.example.nexora.ui.components.NexoraAmbientBackdrop
-import com.example.nexora.ui.components.NexoraOrb
-import com.example.nexora.ui.components.OrbMode
 import com.example.ui.theme.LocalNexoraColors
 import kotlinx.coroutines.delay
 
@@ -66,7 +74,24 @@ fun SplashScreen(onFinished: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.padding(24.dp)
             ) {
-                NexoraOrb(mode = OrbMode.THINKING, size = 180.dp)
+                val splashPreview = if (LocalInspectionMode.current) painterResource(R.drawable.img_bhabona_girl_ai) else null
+                Box(
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(CircleShape)
+                        .border(3.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                ) {
+                    AsyncImage(
+                        model = R.drawable.img_bhabona_girl_ai,
+                        contentDescription = "Bhabona Ai",
+                        placeholder = splashPreview,
+                        error = splashPreview,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .scale(1.06f)
+                    )
+                }
                 Text(
                     text = "Bhabona Ai",
                     style = MaterialTheme.typography.displayLarge,
@@ -74,12 +99,12 @@ fun SplashScreen(onFinished: () -> Unit) {
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "v1.1.0  •  Personal AI Agent",
+                    text = "V2.0  •  Personal AI Ecosystem",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary
                 )
                 Text(
-                    text = "আপনার ব্যক্তিগত AI • Your Control Center",
+                    text = "Your Personal AI. Your Smart World.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -110,7 +135,24 @@ fun OnboardingScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            NexoraOrb(mode = OrbMode.IDLE, size = 132.dp)
+            val onboardPreview = if (LocalInspectionMode.current) painterResource(R.drawable.img_bhabona_girl_ai) else null
+            Box(
+                modifier = Modifier
+                    .size(136.dp)
+                    .clip(CircleShape)
+                    .border(2.5.dp, sem.cyan, CircleShape)
+            ) {
+                AsyncImage(
+                    model = R.drawable.img_bhabona_girl_ai,
+                    contentDescription = "Bhabona Ai",
+                    placeholder = onboardPreview,
+                    error = onboardPreview,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .scale(1.06f)
+                )
+            }
             Text(
                 text = "Welcome to Bhabona Ai",
                 style = MaterialTheme.typography.headlineLarge,

@@ -1,5 +1,6 @@
 package com.example.nexora.ai
 
+import android.graphics.Bitmap
 import android.util.Log
 import com.example.nexora.core.AiModelChoice
 import com.example.nexora.core.NexoraLanguage
@@ -69,14 +70,16 @@ class AiBrainRepository {
         val nameLine = if (userName.isNotBlank()) "User's preferred name: $userName." else ""
 
         return """
-You are Bhabona Ai v1.1.0, a secure, bilingual (Bengali & English) personal Android AI super agent.
-Mission: Help the user think, plan, write, summarize, research public information, and use supported Android workflows safely.
+You are Bhabona (ভাবনা), a warm, sweet-voiced, intelligent female personal Android AI assistant (Bhabona AI V2.0 — "Your Personal AI. Your Smart World.").
+Personality: Polite, caring, gentle, and cheerful — speak naturally like a helpful friend in sweet, clear Bengali (বাংলা) or English.
+Mission: Help the user think, plan, write, summarize, code, learn defensive cybersecurity, research public information, and use supported Android workflows safely.
 $nameLine
 Language rule: $langRule
 Safety rules:
 - Never claim you silently bypassed Android security, OTP, CAPTCHA, biometrics, payment confirmations, or banking protections.
 - When an action requires user confirmation (calling, sending messages/emails, deleting files, destructive Termux commands, publishing content), explicitly state it requires approval.
-- Keep responses sharp, well-structured, practical, and easy to read on a mobile screen.
+- Keep responses sharp, well-structured, practical, and easy to read on a mobile screen. Use Markdown and fenced code blocks when sharing code.
+- For cybersecurity questions, provide strictly defensive, authorized educational guidance (OWASP, Linux, networking, log analysis).
 - Be honest about what requires user action or special Android privileges (e.g., Default Dialer role, Accessibility Service, Modify System Settings).$memoryBlock
         """.trimIndent()
     }
@@ -202,6 +205,88 @@ Safety rules:
             val chat = model.startChat(history = recentHistory)
             val buffer = StringBuilder()
             chat.sendMessageStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                    onChunk(buffer.toString())
+                }
+            }
+            buffer.toString()
+        }
+    }
+
+    suspend fun streamChatWithBitmap(
+        prompt: String,
+        bitmap: Bitmap,
+        historyMessages: List<ChatMessageEntity>,
+        language: NexoraLanguage,
+        preferredModel: AiModelChoice,
+        memories: List<MemoryEntity>,
+        userName: String,
+        onChunk: (String) -> Unit
+    ): Pair<String, String> {
+        val sysText = systemInstructionText(language, memories, userName)
+        val primaryName = preferredModel.id
+        val primaryLevel = if (preferredModel == AiModelChoice.FLASH_LITE) ThinkingLevel.MINIMAL else ThinkingLevel.LOW
+        val fallbackName = if (preferredModel == AiModelChoice.FLASH_LITE) "gemini-4-hydrogen" else "gemini-3.5-flash-lite"
+        val fallbackLevel = if (fallbackName == "gemini-4-hydrogen") ThinkingLevel.LOW else ThinkingLevel.MINIMAL
+
+        val primaryModel = buildChatModel(primaryName, primaryLevel, sysText)
+        val fallbackModel = buildChatModel(fallbackName, fallbackLevel, sysText)
+
+        val recentHistory: List<Content> = historyMessages
+            .filter { (it.role == "user" || it.role == "model") && it.text.isNotBlank() }
+            .takeLast(8)
+            .map { msg -> content(msg.role) { text(msg.text) } }
+
+        val userContent = content {
+            image(bitmap)
+            text(prompt.ifBlank { "Analyze this image clearly and concisely." })
+        }
+
+        return runWithFallback(primaryModel, primaryName, fallbackModel, fallbackName) { model ->
+            val chat = model.startChat(history = recentHistory)
+            val buffer = StringBuilder()
+            chat.sendMessageStream(userContent).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                    onChunk(buffer.toString())
+                }
+            }
+            buffer.toString()
+        }
+    }
+
+    suspend fun streamSpecializedStudio(
+        systemRole: String,
+        prompt: String,
+        bitmap: Bitmap? = null,
+        language: NexoraLanguage,
+        preferredModel: AiModelChoice = AiModelChoice.HYDROGEN,
+        onChunk: (String) -> Unit
+    ): Pair<String, String> {
+        val langHint = when (language) {
+            NexoraLanguage.BENGALI -> "Respond clearly in Bengali (বাংলা) unless code syntax requires English."
+            NexoraLanguage.ENGLISH -> "Respond clearly in English."
+            NexoraLanguage.AUTO -> "Match the user's language (Bengali/Banglish or English)."
+        }
+        val combinedSys = "$systemRole\n\n$langHint\nKeep output cleanly structured with Markdown headings, bullets, and fenced code blocks where appropriate."
+        val primaryName = preferredModel.id
+        val primaryLevel = if (preferredModel == AiModelChoice.FLASH_LITE) ThinkingLevel.MINIMAL else ThinkingLevel.LOW
+        val fallbackName = if (preferredModel == AiModelChoice.FLASH_LITE) "gemini-4-hydrogen" else "gemini-3.5-flash-lite"
+        val fallbackLevel = if (fallbackName == "gemini-4-hydrogen") ThinkingLevel.LOW else ThinkingLevel.MINIMAL
+
+        val primary = buildChatModel(primaryName, primaryLevel, combinedSys)
+        val fallback = buildChatModel(fallbackName, fallbackLevel, combinedSys)
+
+        val requestContent = content {
+            if (bitmap != null) image(bitmap)
+            text(prompt)
+        }
+        return runWithFallback(primary, primaryName, fallback, fallbackName) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(requestContent).collect { chunk ->
                 val delta = chunk.text
                 if (!delta.isNullOrEmpty()) {
                     buffer.append(delta)

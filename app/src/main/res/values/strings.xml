@@ -2,11 +2,15 @@
     <string name="app_name">Bhabona Ai</string>
     <string name="accessibility_service_label">Bhabona Ai Screen Assistant</string>
     <string name="accessibility_service_description">Optional user-enabled assistant that reports active app context for approved Bhabona Ai workflows. It never reads passwords, OTPs, or banking screens and can be stopped immediately via Emergency Stop.</string>
-    <string name="nav_home">Assistant</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_agent">Agent</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_profile">Profile</string>
     <string name="nav_voice">Voice</string>
     <string name="nav_control">Control</string>
     <string name="nav_memory">Memory</string>
     <string name="nav_security">Security</string>
-    <string name="orb_cd">Bhabona Ai neural orb</string>
-    <string name="tagline">Your Personal AI. Your Control Center.</string>
+    <string name="orb_cd">Bhabona Ai companion avatar</string>
+    <string name="tagline">Your Personal AI. Your Smart World.</string>
 </resources>

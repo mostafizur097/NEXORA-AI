@@ -22,15 +22,15 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -69,19 +69,27 @@ import com.example.nexora.core.configureAppCheck
 import com.example.nexora.ui.NexoraViewModel
 import com.example.nexora.ui.components.ApprovalDialog
 import com.example.nexora.ui.components.NexoraAmbientBackdrop
+import com.example.nexora.ui.screens.AgentScreen
 import com.example.nexora.ui.screens.AutomationHistoryScreen
 import com.example.nexora.ui.screens.BrowserScreen
 import com.example.nexora.ui.screens.CallingScreen
+import com.example.nexora.ui.screens.ChatScreen
 import com.example.nexora.ui.screens.ControlHubScreen
+import com.example.nexora.ui.screens.CreativeStudioScreen
+import com.example.nexora.ui.screens.CyberLabScreen
 import com.example.nexora.ui.screens.DashboardScreen
+import com.example.nexora.ui.screens.DeveloperStudioScreen
+import com.example.nexora.ui.screens.DocumentStudioScreen
 import com.example.nexora.ui.screens.MemoryScreen
 import com.example.nexora.ui.screens.OnboardingScreen
 import com.example.nexora.ui.screens.ProductivityScreen
+import com.example.nexora.ui.screens.ProfileScreen
 import com.example.nexora.ui.screens.SecurityScreen
 import com.example.nexora.ui.screens.SettingsScreen
 import com.example.nexora.ui.screens.SplashScreen
 import com.example.nexora.ui.screens.TaskPlannerScreen
 import com.example.nexora.ui.screens.TermuxScreen
+import com.example.nexora.ui.screens.ToolsHubScreen
 import com.example.nexora.ui.screens.VoiceAssistantScreen
 import com.example.nexora.ui.screens.WebResearchScreen
 import com.example.ui.theme.LocalNexoraColors
@@ -244,11 +252,11 @@ private data class BottomNavDest(
 )
 
 private val mainDestinations = listOf(
-    BottomNavDest("home", "Assistant", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
-    BottomNavDest("voice", "Voice", Icons.Rounded.Mic, Icons.Outlined.Mic),
-    BottomNavDest("control", "Control", Icons.Rounded.Dashboard, Icons.Outlined.Dashboard),
-    BottomNavDest("memory", "Memory", Icons.Rounded.Psychology, Icons.Outlined.Psychology),
-    BottomNavDest("security", "Security", Icons.Rounded.Security, Icons.Outlined.Security)
+    BottomNavDest("home", "Home", Icons.Rounded.Home, Icons.Outlined.Home),
+    BottomNavDest("chat", "Chat", Icons.Rounded.ChatBubble, Icons.Outlined.ChatBubbleOutline),
+    BottomNavDest("agent", "Agent", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
+    BottomNavDest("tools", "Tools", Icons.Rounded.GridView, Icons.Outlined.GridView),
+    BottomNavDest("profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person)
 )
 
 @Composable
@@ -312,6 +320,7 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
     NexoraAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
@@ -322,7 +331,7 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
                             color = sem.glassBorder
                         )
                         NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                             tonalElevation = 0.dp
                         ) {
                             mainDestinations.forEach { dest ->
@@ -345,9 +354,9 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
                                     label = { Text(dest.label, maxLines = 1, softWrap = false) },
                                     modifier = Modifier.testTag("nav_${dest.route}"),
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = sem.cyan,
-                                        selectedTextColor = sem.cyan,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -374,6 +383,40 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
                             aiState = aiState,
                             onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
                         )
+                    }
+                    composable("chat") {
+                        ChatScreen(vm = vm, aiState = aiState)
+                    }
+                    composable("agent") {
+                        AgentScreen(
+                            vm = vm,
+                            tasks = tasks,
+                            logs = logs,
+                            onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
+                        )
+                    }
+                    composable("tools") {
+                        ToolsHubScreen(
+                            onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
+                        )
+                    }
+                    composable("profile") {
+                        ProfileScreen(
+                            vm = vm,
+                            onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
+                        )
+                    }
+                    composable("creative") {
+                        CreativeStudioScreen(vm = vm, onBack = { navController.popBackStack() })
+                    }
+                    composable("documents") {
+                        DocumentStudioScreen(vm = vm, onBack = { navController.popBackStack() })
+                    }
+                    composable("developer") {
+                        DeveloperStudioScreen(vm = vm, onBack = { navController.popBackStack() })
+                    }
+                    composable("cyber") {
+                        CyberLabScreen(vm = vm, onBack = { navController.popBackStack() })
                     }
                     composable("voice") {
                         VoiceAssistantScreen(

@@ -1,6 +1,7 @@
 package com.example.nexora.ui
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -19,16 +20,20 @@ import com.example.nexora.core.NexoraLanguage
 import com.example.nexora.core.NexoraPreferences
 import com.example.nexora.core.SystemUtils
 import com.example.nexora.core.UserSettings
+import com.example.nexora.core.VoicePersona
 import com.example.nexora.core.isFirebaseReady
 import com.example.nexora.data.AutomationLogEntity
 import com.example.nexora.data.ChatMessageEntity
+import com.example.nexora.data.ChatThread
 import com.example.nexora.data.ContactAliasEntity
+import com.example.nexora.data.ConversationStore
 import com.example.nexora.data.CustomCommandEntity
 import com.example.nexora.data.MemoryEntity
 import com.example.nexora.data.NexoraDatabase
 import com.example.nexora.data.NexoraRepository
 import com.example.nexora.data.NoteEntity
 import com.example.nexora.data.TaskItemEntity
+import com.example.nexora.data.UsageStats
 import com.example.nexora.research.ResearchSnapshot
 import com.example.nexora.research.WebResearchEngine
 import com.example.nexora.security.KeystoreHelper
@@ -69,8 +74,13 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
 
     val preferences = NexoraPreferences(appContext)
     private val repository = NexoraRepository(appContext)
+    private val conversationStore = ConversationStore(appContext)
     private val aiBrain = AiBrainRepository()
     val storageStatus: StateFlow<String> = repository.storageMode
+
+    val chatThreads: StateFlow<List<ChatThread>> = conversationStore.threads
+    val activeThreadId: StateFlow<String> = conversationStore.activeThreadId
+    val usageStats: StateFlow<UsageStats> = conversationStore.stats
 
     val settings: StateFlow<UserSettings> = preferences.settingsFlow
         .catch { e ->
@@ -173,7 +183,14 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             runCatching { voiceManager.warmUp() }
             settings.collect { s ->
-                runCatching { voiceManager.updateSpeechParams(s.speechRate, s.speechPitch) }
+                runCatching { voiceManager.updateSpeechParams(s.speechRate, s.speechPitch, s.preferredVoiceName) }
+            }
+        }
+        viewModelScope.launch {
+            messages.collect { legacy ->
+                if (legacy.isNotEmpty()) {
+                    conversationStore.seedFromLegacyMessagesIfEmpty(legacy)
+                }
             }
         }
     }
@@ -246,7 +263,19 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
 
         viewModelScope.launch {
             val currentSettings = settings.first()
-            repository.addMessage("user", text, langTag, if (fromVoice) "VOICE" else "TEXT")
+            conversationStore.recordPrompt(fromVoice)
+            val activeThread = conversationStore.getActiveThread()
+            val userMsg = ChatMessageEntity(
+                id = System.currentTimeMillis(),
+                role = "user",
+                text = text,
+                language = langTag,
+                intentTag = if (fromVoice) "VOICE" else "TEXT"
+            )
+            if (!activeThread.isTemporary) {
+                repository.addMessage("user", text, langTag, userMsg.intentTag)
+            }
+            conversationStore.appendMessage(activeThread.id, userMsg)
 
             // Emergency stop blocks device automation
             val offlineMatch = OfflineCommandEngine.match(
@@ -433,7 +462,19 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
 
-        repository.addMessage("model", reply, lang, intentName, "offline-engine")
+        val activeThread = conversationStore.getActiveThread()
+        val replyEntity = ChatMessageEntity(
+            id = System.currentTimeMillis() + 1L,
+            role = "model",
+            text = reply,
+            language = lang,
+            intentTag = intentName,
+            modelUsed = "offline-engine"
+        )
+        conversationStore.appendMessage(activeThread.id, replyEntity)
+        if (!activeThread.isTemporary) {
+            repository.addMessage("model", reply, lang, intentName, "offline-engine")
+        }
         repository.logAction(rawCommand, lang, intentName, status, reply)
         if (fromVoice || currentSettings.autoSpeakReplies) {
             voiceManager.speak(reply, currentSettings.language)
@@ -446,11 +487,120 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
         sendCommand(last)
     }
 
+    fun stopActiveGeneration() {
+        activeAiJob?.cancel()
+        activeAiJob = null
+        _aiState.value = AiStreamState.Idle
+        showBanner("Generation stopped.")
+    }
+
+    fun sendThreadMessage(
+        rawText: String,
+        attachedBitmap: Bitmap? = null,
+        attachmentLabel: String? = null
+    ) {
+        val text = rawText.trim()
+        if (text.isBlank() && attachedBitmap == null) return
+        val promptDisplay = if (!attachmentLabel.isNullOrBlank()) {
+            "[📎 $attachmentLabel]\n$text".trim()
+        } else text
+        val langTag = if (SystemUtils.containsBengali(text)) "bn" else "en"
+
+        viewModelScope.launch {
+            val currentSettings = settings.first()
+            val activeThread = conversationStore.getActiveThread()
+            conversationStore.recordPrompt(fromVoice = false)
+            if (attachedBitmap != null) conversationStore.recordAttachmentAnalyzed()
+
+            val userEntity = ChatMessageEntity(
+                id = System.currentTimeMillis(),
+                role = "user",
+                text = promptDisplay,
+                language = langTag,
+                intentTag = if (attachedBitmap != null) "MULTIMODAL" else "CHAT"
+            )
+            conversationStore.appendMessage(activeThread.id, userEntity)
+            if (!activeThread.isTemporary) {
+                repository.addMessage("user", promptDisplay, langTag, userEntity.intentTag)
+            }
+            runGeminiChat(
+                prompt = text.ifBlank { "Analyze the attached image carefully and summarize what you see." },
+                lang = langTag,
+                currentSettings = currentSettings,
+                fromVoice = false,
+                targetThreadId = activeThread.id,
+                isTemporary = activeThread.isTemporary,
+                bitmap = attachedBitmap
+            )
+        }
+    }
+
+    fun createNewChat(temporary: Boolean = false) {
+        conversationStore.createNewThread(
+            title = if (temporary) "Temporary Chat" else "New Chat",
+            isTemporary = temporary
+        )
+        _aiState.value = AiStreamState.Idle
+        showBanner(if (temporary) "Temporary chat started (memory off)." else "New conversation started.")
+    }
+
+    fun selectChat(threadId: String) {
+        conversationStore.selectThread(threadId)
+        _aiState.value = AiStreamState.Idle
+    }
+
+    fun renameChat(threadId: String, title: String) = conversationStore.renameThread(threadId, title)
+    fun togglePinChat(threadId: String) = conversationStore.togglePin(threadId)
+    fun toggleArchiveChat(threadId: String) = conversationStore.toggleArchive(threadId)
+    fun deleteChat(threadId: String) = conversationStore.deleteThread(threadId)
+
+    fun exportChatThread(threadId: String) {
+        val md = conversationStore.exportThreadMarkdown(threadId)
+        if (md.isNotBlank()) SystemUtils.shareText(appContext, "Bhabona AI Chat Export", md)
+    }
+
+    fun runSpecializedStudio(
+        systemRole: String,
+        prompt: String,
+        bitmap: Bitmap? = null,
+        onChunk: (String) -> Unit,
+        onComplete: (String, String) -> Unit,
+        onError: (String) -> Unit
+    ): Job {
+        return viewModelScope.launch {
+            if (!isFirebaseReady(appContext)) {
+                onError("Firebase AI is not initialized in this build.")
+                return@launch
+            }
+            try {
+                conversationStore.recordStudioRun(withAttachment = bitmap != null)
+                val (result, modelUsed) = aiBrain.streamSpecializedStudio(
+                    systemRole = systemRole,
+                    prompt = prompt,
+                    bitmap = bitmap,
+                    language = settings.value.language,
+                    preferredModel = settings.value.modelChoice,
+                    onChunk = onChunk
+                )
+                conversationStore.recordAiReply()
+                repository.logAction(prompt.take(60), settings.value.language.code, "STUDIO", "SUCCESS", modelUsed)
+                onComplete(result, modelUsed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onError(e.localizedMessage ?: "Studio generation failed.")
+            }
+        }
+    }
+
     private fun runGeminiChat(
         prompt: String,
         lang: String,
         currentSettings: UserSettings,
-        fromVoice: Boolean
+        fromVoice: Boolean,
+        targetThreadId: String = conversationStore.getActiveThread().id,
+        isTemporary: Boolean = conversationStore.getActiveThread().isTemporary,
+        bitmap: Bitmap? = null
     ) {
         activeAiJob?.cancel()
         lastFailedPrompt = prompt
@@ -467,22 +617,49 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
             }
             _aiState.value = AiStreamState.Thinking
             try {
-                val memoriesSnapshot = repository.getMemoriesSnapshot()
-                val historySnapshot = messages.value
-                val (fullReply, usedModel) = aiBrain.streamChatReply(
-                    prompt = prompt,
-                    historyMessages = historySnapshot,
-                    language = currentSettings.language,
-                    preferredModel = currentSettings.modelChoice,
-                    memories = memoriesSnapshot,
-                    userName = currentSettings.userName,
-                    onChunk = { partial ->
-                        _aiState.value = AiStreamState.Streaming(partial)
-                    }
-                )
+                val memoriesSnapshot = if (!isTemporary && currentSettings.memoryEnabled) {
+                    repository.getMemoriesSnapshot()
+                } else emptyList()
+                val historySnapshot = conversationStore.threads.value
+                    .firstOrNull { it.id == targetThreadId }?.messages ?: messages.value
+
+                val (fullReply, usedModel) = if (bitmap != null) {
+                    aiBrain.streamChatWithBitmap(
+                        prompt = prompt,
+                        bitmap = bitmap,
+                        historyMessages = historySnapshot,
+                        language = currentSettings.language,
+                        preferredModel = currentSettings.modelChoice,
+                        memories = memoriesSnapshot,
+                        userName = currentSettings.userName,
+                        onChunk = { partial -> _aiState.value = AiStreamState.Streaming(partial) }
+                    )
+                } else {
+                    aiBrain.streamChatReply(
+                        prompt = prompt,
+                        historyMessages = historySnapshot,
+                        language = currentSettings.language,
+                        preferredModel = currentSettings.modelChoice,
+                        memories = memoriesSnapshot,
+                        userName = currentSettings.userName,
+                        onChunk = { partial -> _aiState.value = AiStreamState.Streaming(partial) }
+                    )
+                }
                 if (fullReply.isNotBlank()) {
                     lastFailedPrompt = null
-                    repository.addMessage("model", fullReply, lang, "GEMINI_CHAT", usedModel)
+                    conversationStore.recordAiReply()
+                    val replyEntity = ChatMessageEntity(
+                        id = System.currentTimeMillis() + 1L,
+                        role = "model",
+                        text = fullReply,
+                        language = lang,
+                        intentTag = if (isTemporary) "TEMP_CHAT" else "GEMINI_CHAT",
+                        modelUsed = usedModel
+                    )
+                    conversationStore.appendMessage(targetThreadId, replyEntity)
+                    if (!isTemporary) {
+                        repository.addMessage("model", fullReply, lang, "GEMINI_CHAT", usedModel)
+                    }
                     repository.logAction(prompt, lang, "AI_CHAT", "SUCCESS", "Replied via $usedModel")
                     _aiState.value = AiStreamState.Idle
                     if (fromVoice || currentSettings.autoSpeakReplies) {
@@ -781,6 +958,7 @@ Summarize what this public site appears to do, its observed security header post
     fun clearChatHistory() {
         viewModelScope.launch {
             repository.clearChatHistory()
+            conversationStore.clearThreadMessages(conversationStore.getActiveThread().id)
             showBanner("Conversation history cleared.")
         }
     }
@@ -802,6 +980,7 @@ Summarize what this public site appears to do, its observed security header post
     fun wipeAllData() {
         viewModelScope.launch {
             repository.wipePersonalData()
+            conversationStore.clearAllThreads()
             showBanner("Local messages, memories, and logs wiped.")
         }
     }
@@ -810,6 +989,8 @@ Summarize what this public site appears to do, its observed security header post
     fun setDarkTheme(enabled: Boolean) = viewModelScope.launch { preferences.setDarkTheme(enabled) }
     fun setLanguage(lang: NexoraLanguage) = viewModelScope.launch { preferences.setLanguage(lang) }
     fun setModelChoice(choice: AiModelChoice) = viewModelScope.launch { preferences.setModelChoice(choice) }
+    fun setVoicePersona(persona: VoicePersona) = viewModelScope.launch { preferences.setVoicePersona(persona) }
+    fun setPreferredVoiceName(voiceName: String) = viewModelScope.launch { preferences.setPreferredVoiceName(voiceName) }
     fun setSpeechRate(rate: Float) = viewModelScope.launch { preferences.setSpeechRate(rate) }
     fun setSpeechPitch(pitch: Float) = viewModelScope.launch { preferences.setSpeechPitch(pitch) }
     fun setAutoSpeak(enabled: Boolean) = viewModelScope.launch { preferences.setAutoSpeak(enabled) }
@@ -818,6 +999,7 @@ Summarize what this public site appears to do, its observed security header post
     fun setAllowBrowser(enabled: Boolean) = viewModelScope.launch { preferences.setAllowBrowser(enabled) }
     fun setAllowTermux(enabled: Boolean) = viewModelScope.launch { preferences.setAllowTermux(enabled) }
     fun setAllowAccessibility(enabled: Boolean) = viewModelScope.launch { preferences.setAllowAccessibility(enabled) }
+    fun setMemoryEnabled(enabled: Boolean) = viewModelScope.launch { preferences.setMemoryEnabled(enabled) }
     fun setUserName(name: String) = viewModelScope.launch { preferences.setUserName(name) }
 
     override fun onCleared() {
