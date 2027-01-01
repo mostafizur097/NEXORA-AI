@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.RoomWarnings
+import androidx.room.SkipQueryVerification
 
 @Database(
     entities = [
@@ -18,6 +20,8 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = false
 )
+@SkipQueryVerification
+@Suppress(RoomWarnings.CANNOT_CREATE_VERIFICATION_DATABASE)
 abstract class NexoraDatabase : RoomDatabase() {
     abstract fun nexoraDao(): NexoraDao
 

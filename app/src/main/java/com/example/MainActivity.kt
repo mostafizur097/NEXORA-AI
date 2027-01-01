@@ -1,6 +1,7 @@
 package com.example
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -95,6 +97,11 @@ class MainActivity : ComponentActivity() {
 
         runCatching { WindowCompat.setDecorFitsSystemWindows(window, false) }
         runCatching { enableEdgeToEdge() }
+        runCatching {
+            findViewById<View>(android.R.id.content)?.let { contentView ->
+                ViewCompat.setOnApplyWindowInsetsListener(contentView) { _, insets -> insets }
+            }
+        }
 
         val initialCrash = CrashGuard.readLastCrash(this)
 
