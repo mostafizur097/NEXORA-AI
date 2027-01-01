@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -70,6 +71,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,15 +82,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.R
@@ -111,7 +114,8 @@ fun ChatScreen(
 ) {
     val context = LocalContext.current
     val sem = LocalNexoraColors.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val copyScope = rememberCoroutineScope()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val threads by vm.chatThreads.collectAsStateWithLifecycle()
     val activeId by vm.activeThreadId.collectAsStateWithLifecycle()
@@ -289,7 +293,9 @@ fun ChatScreen(
                     message = msg,
                     onSpeak = { vm.voiceManager.speak(msg.text, settings.language) },
                     onCopy = {
-                        clipboard.setText(AnnotatedString(msg.text))
+                        copyScope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("reply", msg.text)))
+                        }
                         vm.showBanner("Copied to clipboard.")
                     },
                     onShare = { SystemUtils.shareText(context, "Bhabona AI Reply", msg.text) }
@@ -312,7 +318,11 @@ fun ChatScreen(
                     V2ChatBubble(
                         message = ChatMessageEntity(role = "model", text = aiState.partialText, modelUsed = "streaming"),
                         onSpeak = {},
-                        onCopy = { clipboard.setText(AnnotatedString(aiState.partialText)) },
+                        onCopy = {
+                            copyScope.launch {
+                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("reply", aiState.partialText)))
+                            }
+                        },
                         onShare = {}
                     )
                 }

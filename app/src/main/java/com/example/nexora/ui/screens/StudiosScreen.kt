@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -47,14 +48,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.example.nexora.core.SystemUtils
 import com.example.nexora.ui.NexoraViewModel
 import com.example.nexora.ui.components.GlassCard
@@ -441,7 +444,8 @@ private fun StudioScaffold(
     controls: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val copyScope = rememberCoroutineScope()
     val sem = LocalNexoraColors.current
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -485,7 +489,9 @@ private fun StudioScaffold(
                         Text("Result", style = MaterialTheme.typography.titleSmall, color = sem.cyan)
                         Row {
                             IconButton(onClick = {
-                                clipboard.setText(AnnotatedString(output))
+                                copyScope.launch {
+                                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("studio_result", output)))
+                                }
                                 vm.showBanner("Copied result.")
                             }) {
                                 Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = sem.cyan, modifier = Modifier.size(18.dp))

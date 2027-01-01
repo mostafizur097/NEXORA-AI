@@ -1,5 +1,6 @@
 package com.example.nexora.ui.components
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -23,13 +24,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,7 +56,8 @@ fun MarkdownCodeText(
     modifier: Modifier = Modifier
 ) {
     val sem = LocalNexoraColors.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
 
     val blocks = remember(markdown) { parseMarkdownBlocks(markdown) }
 
@@ -105,7 +110,13 @@ fun MarkdownCodeText(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { clipboard.setText(AnnotatedString(block.code)) }
+                                    onClick = {
+                                        scope.launch {
+                                            clipboard.setClipEntry(
+                                                ClipEntry(ClipData.newPlainText("code", block.code))
+                                            )
+                                        }
+                                    }
                                 ) {
                                     Icon(
                                         Icons.Rounded.ContentCopy,
