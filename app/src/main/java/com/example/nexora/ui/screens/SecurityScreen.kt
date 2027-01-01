@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nexora.calling.CallingManager
 import com.example.nexora.core.SystemUtils
 import com.example.nexora.core.UserSettings
@@ -56,7 +57,7 @@ fun SecurityScreen(
 ) {
     val context = LocalContext.current
     val sem = LocalNexoraColors.current
-    val keystore = vm.keystoreStatus.value
+    val keystore by vm.keystoreStatus.collectAsStateWithLifecycle()
     var showWipeConfirm by remember { mutableStateOf(false) }
 
     val multiPermLauncher = rememberLauncherForActivityResult(
@@ -71,7 +72,7 @@ fun SecurityScreen(
     val hasNotif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     } else true
-    val hasWriteSettings = Settings.System.canWrite(context)
+    val hasWriteSettings = SystemUtils.safeCanWriteSettings(context)
     val accessibilityOn = SystemUtils.isAccessibilityEnabled(context)
 
     Column(

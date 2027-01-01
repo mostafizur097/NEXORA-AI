@@ -34,12 +34,14 @@ import com.example.nexora.termux.TermuxBridge
 import com.example.nexora.voice.VoiceAssistantManager
 import com.example.nexora.voice.VoiceUiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -68,33 +70,44 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     private val aiBrain = AiBrainRepository()
 
     val settings: StateFlow<UserSettings> = preferences.settingsFlow
+        .catch { e ->
+            Log.e(tag, "settingsFlow failed", e)
+            emit(UserSettings())
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserSettings())
 
     val messages: StateFlow<List<ChatMessageEntity>> = repository.messages
+        .catch { e -> Log.e(tag, "messages flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val memories: StateFlow<List<MemoryEntity>> = repository.memories
+        .catch { e -> Log.e(tag, "memories flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val tasks: StateFlow<List<TaskItemEntity>> = repository.tasks
+        .catch { e -> Log.e(tag, "tasks flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val notes: StateFlow<List<NoteEntity>> = repository.notes
+        .catch { e -> Log.e(tag, "notes flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val aliases: StateFlow<List<ContactAliasEntity>> = repository.aliases
+        .catch { e -> Log.e(tag, "aliases flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val logs: StateFlow<List<AutomationLogEntity>> = repository.logs
+        .catch { e -> Log.e(tag, "logs flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val customCommands: StateFlow<List<CustomCommandEntity>> = repository.customCommands
+        .catch { e -> Log.e(tag, "customCommands flow failed", e); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _aiState = MutableStateFlow<AiStreamState>(AiStreamState.Idle)
     val aiState: StateFlow<AiStreamState> = _aiState.asStateFlow()
 
-    private val _telemetry = MutableStateFlow(SystemUtils.readTelemetry(appContext))
+    private val _telemetry = MutableStateFlow(SystemUtils.safeDefaultTelemetry())
     val telemetry: StateFlow<DeviceTelemetry> = _telemetry.asStateFlow()
 
     private val _flashlightOn = MutableStateFlow(false)
@@ -106,7 +119,7 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     private val _contacts = MutableStateFlow<List<DeviceContact>>(emptyList())
     val contacts: StateFlow<List<DeviceContact>> = _contacts.asStateFlow()
 
-    private val _keystoreStatus = MutableStateFlow(KeystoreHelper.ensureAndCheckVaultKey())
+    private val _keystoreStatus = MutableStateFlow(KeystoreHelper.initialStatus())
     val keystoreStatus: StateFlow<KeystoreStatus> = _keystoreStatus.asStateFlow()
 
     private val _pendingApproval = MutableStateFlow<PendingApproval?>(null)
@@ -151,11 +164,19 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         refreshTelemetry()
+        checkKeystoreAsync()
         loadInstalledApps()
         viewModelScope.launch {
+            runCatching { voiceManager.warmUp() }
             settings.collect { s ->
-                voiceManager.updateSpeechParams(s.speechRate, s.speechPitch)
+                runCatching { voiceManager.updateSpeechParams(s.speechRate, s.speechPitch) }
             }
+        }
+    }
+
+    private fun checkKeystoreAsync() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _keystoreStatus.value = KeystoreHelper.ensureAndCheckVaultKey()
         }
     }
 
@@ -180,7 +201,9 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun refreshTelemetry() {
-        _telemetry.value = SystemUtils.readTelemetry(appContext)
+        viewModelScope.launch(Dispatchers.IO) {
+            _telemetry.value = SystemUtils.readTelemetry(appContext)
+        }
     }
 
     fun loadInstalledApps() {

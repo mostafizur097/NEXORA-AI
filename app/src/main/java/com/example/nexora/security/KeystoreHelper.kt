@@ -16,6 +16,13 @@ object KeystoreHelper {
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val KEY_ALIAS = "nexora_local_vault_key"
 
+    fun initialStatus(): KeystoreStatus = KeystoreStatus(
+        isAvailable = false,
+        keyAlias = KEY_ALIAS,
+        algorithm = "AES-256-GCM",
+        detail = "Checking Android Keystore..."
+    )
+
     fun ensureAndCheckVaultKey(): KeystoreStatus {
         return try {
             val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -39,12 +46,12 @@ object KeystoreHelper {
                 algorithm = "AES-256-GCM",
                 detail = "Hardware-backed Android Keystore key active."
             )
-        } catch (e: Exception) {
+        } catch (t: Throwable) {
             KeystoreStatus(
                 isAvailable = false,
                 keyAlias = KEY_ALIAS,
                 algorithm = "AES-256-GCM",
-                detail = "Keystore check failed: ${e.localizedMessage}"
+                detail = "Keystore unavailable: ${t.localizedMessage ?: t.javaClass.simpleName}"
             )
         }
     }

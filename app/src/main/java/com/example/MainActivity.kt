@@ -4,12 +4,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Dashboard
@@ -21,14 +30,18 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +61,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.nexora.core.CrashGuard
+import com.example.nexora.core.SavedCrashReport
 import com.example.nexora.core.configureAppCheck
 import com.example.nexora.ui.NexoraViewModel
 import com.example.nexora.ui.components.ApprovalDialog
@@ -76,16 +91,138 @@ class MainActivity : ComponentActivity() {
 
         // STEP 1: Configure App Check with launch intent BEFORE any UI or Firebase calls
         configureAppCheck(this, intent)
+        CrashGuard.install(this)
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        enableEdgeToEdge()
+        runCatching { WindowCompat.setDecorFitsSystemWindows(window, false) }
+        runCatching { enableEdgeToEdge() }
+
+        val initialCrash = CrashGuard.readLastCrash(this)
 
         setContent {
-            val vm: NexoraViewModel = viewModel()
-            val settings by vm.settings.collectAsStateWithLifecycle()
+            var pendingCrash by remember { mutableStateOf(initialCrash) }
+            val crash = pendingCrash
+            if (crash != null) {
+                NexoraTheme(darkTheme = true) {
+                    CrashReportScreen(
+                        report = crash,
+                        onCopy = { CrashGuard.copyReport(this, crash) },
+                        onContinue = {
+                            CrashGuard.clearLastCrash(this)
+                            pendingCrash = null
+                        },
+                        onResetAndRestart = {
+                            CrashGuard.resetLocalAppState(this)
+                            pendingCrash = null
+                            recreate()
+                        }
+                    )
+                }
+            } else {
+                val vm: NexoraViewModel = viewModel()
+                val settings by vm.settings.collectAsStateWithLifecycle()
 
-            NexoraTheme(darkTheme = settings.darkTheme) {
-                NexoraAppRoot(vm = vm)
+                NexoraTheme(darkTheme = settings.darkTheme) {
+                    NexoraAppRoot(vm = vm)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CrashReportScreen(
+    report: SavedCrashReport,
+    onCopy: () -> Unit,
+    onContinue: () -> Unit,
+    onResetAndRestart: () -> Unit
+) {
+    val sem = LocalNexoraColors.current
+    NexoraAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "NEXORA AI Safe Recovery",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = "আগের বার অ্যাপটি বন্ধ হয়ে গিয়েছিল। নিচের রিপোর্টটি কপি করে শেয়ার করতে পারেন অথবা সরাসরি আবার চেষ্টা করুন।",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = report.summary,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    if (report.timestamp.isNotBlank()) {
+                        Text(
+                            text = report.timestamp,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+            }
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                SelectionContainer {
+                    Text(
+                        text = report.fullTrace,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onCopy,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("crash_copy_button")
+                ) {
+                    Text("Copy Report")
+                }
+                Button(
+                    onClick = onContinue,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("crash_continue_button")
+                ) {
+                    Text("Open App")
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Button(
+                onClick = onResetAndRestart,
+                colors = ButtonDefaults.buttonColors(containerColor = sem.danger),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("crash_reset_button")
+            ) {
+                Text("Reset Saved Cache & Retry")
             }
         }
     }

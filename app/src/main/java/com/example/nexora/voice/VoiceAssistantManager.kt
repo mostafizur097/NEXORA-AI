@@ -31,18 +31,27 @@ class VoiceAssistantManager(
     private val onFinalTranscript: (String) -> Unit
 ) {
     private val tag = "NexoraVoice"
-    private val _state = MutableStateFlow(
-        VoiceUiState(sttAvailable = SpeechRecognizer.isRecognitionAvailable(context))
-    )
+    private val _state = MutableStateFlow(VoiceUiState(sttAvailable = true))
     val state: StateFlow<VoiceUiState> = _state.asStateFlow()
 
     private var speechRecognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
+    private var ttsInitStarted = false
     private var currentRate = 1.0f
     private var currentPitch = 1.0f
 
-    init {
-        initTts()
+    fun warmUp() {
+        val available = try {
+            SpeechRecognizer.isRecognitionAvailable(context)
+        } catch (t: Throwable) {
+            Log.w(tag, "SpeechRecognizer availability check failed", t)
+            false
+        }
+        _state.value = _state.value.copy(sttAvailable = available)
+        if (!ttsInitStarted) {
+            ttsInitStarted = true
+            initTts()
+        }
     }
 
     private fun initTts() {
@@ -51,36 +60,50 @@ class VoiceAssistantManager(
                 val ready = status == TextToSpeech.SUCCESS
                 _state.value = _state.value.copy(ttsReady = ready)
                 if (ready) {
-                    tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                        override fun onStart(utteranceId: String?) {
-                            _state.value = _state.value.copy(isSpeaking = true)
-                        }
+                    try {
+                        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {
+                                _state.value = _state.value.copy(isSpeaking = true)
+                            }
 
-                        override fun onDone(utteranceId: String?) {
-                            _state.value = _state.value.copy(isSpeaking = false)
-                        }
+                            override fun onDone(utteranceId: String?) {
+                                _state.value = _state.value.copy(isSpeaking = false)
+                            }
 
-                        @Deprecated("Deprecated in Java")
-                        override fun onError(utteranceId: String?) {
-                            _state.value = _state.value.copy(isSpeaking = false)
-                        }
-                    })
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) {
+                                _state.value = _state.value.copy(isSpeaking = false)
+                            }
+                        })
+                    } catch (t: Throwable) {
+                        Log.w(tag, "Failed setting TTS utterance listener", t)
+                    }
                 }
             }
-        } catch (e: Exception) {
-            Log.e(tag, "TTS init failed", e)
+        } catch (t: Throwable) {
+            Log.e(tag, "TTS init failed", t)
+            _state.value = _state.value.copy(ttsReady = false)
         }
     }
 
     fun updateSpeechParams(rate: Float, pitch: Float) {
         currentRate = rate.coerceIn(0.6f, 1.8f)
         currentPitch = pitch.coerceIn(0.6f, 1.6f)
-        tts?.setSpeechRate(currentRate)
-        tts?.setPitch(currentPitch)
+        try {
+            tts?.setSpeechRate(currentRate)
+            tts?.setPitch(currentPitch)
+        } catch (t: Throwable) {
+            Log.w(tag, "Failed updating TTS params", t)
+        }
     }
 
     fun startListening(language: NexoraLanguage) {
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+        val available = try {
+            SpeechRecognizer.isRecognitionAvailable(context)
+        } catch (_: Throwable) {
+            false
+        }
+        if (!available) {
             _state.value = _state.value.copy(
                 sttAvailable = false,
                 lastError = "Speech recognition service is not available on this device."
@@ -90,7 +113,16 @@ class VoiceAssistantManager(
         stopSpeaking()
         destroyRecognizer()
 
-        val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+        val recognizer = try {
+            SpeechRecognizer.createSpeechRecognizer(context)
+        } catch (t: Throwable) {
+            Log.e(tag, "Failed creating SpeechRecognizer", t)
+            _state.value = _state.value.copy(
+                isListening = false,
+                lastError = "Voice service unavailable: ${t.localizedMessage ?: "error"}"
+            )
+            return
+        }
         speechRecognizer = recognizer
         recognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
@@ -185,24 +217,26 @@ class VoiceAssistantManager(
     }
 
     fun speak(text: String, preferredLanguage: NexoraLanguage = NexoraLanguage.AUTO) {
+        if (!ttsInitStarted) warmUp()
         val engine = tts ?: return
         if (!_state.value.ttsReady || text.isBlank()) return
-        val useBengali = when (preferredLanguage) {
-            NexoraLanguage.BENGALI -> true
-            NexoraLanguage.ENGLISH -> false
-            NexoraLanguage.AUTO -> SystemUtils.containsBengali(text)
+        try {
+            val useBengali = when (preferredLanguage) {
+                NexoraLanguage.BENGALI -> true
+                NexoraLanguage.ENGLISH -> false
+                NexoraLanguage.AUTO -> SystemUtils.containsBengali(text)
+            }
+            val locale = if (useBengali) Locale.forLanguageTag("bn-BD") else Locale.US
+            val availability = engine.isLanguageAvailable(locale)
+            engine.language = if (availability >= TextToSpeech.LANG_AVAILABLE) locale else Locale.US
+            engine.setSpeechRate(currentRate)
+            engine.setPitch(currentPitch)
+            val cleanText = text.replace(Regex("[*#`_]"), "").take(1200)
+            engine.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, "nexora_${System.currentTimeMillis()}")
+        } catch (t: Throwable) {
+            Log.w(tag, "TTS speak failed", t)
+            _state.value = _state.value.copy(isSpeaking = false)
         }
-        val locale = if (useBengali) Locale.forLanguageTag("bn-BD") else Locale.US
-        val availability = engine.isLanguageAvailable(locale)
-        if (availability >= TextToSpeech.LANG_AVAILABLE) {
-            engine.language = locale
-        } else {
-            engine.language = Locale.US
-        }
-        engine.setSpeechRate(currentRate)
-        engine.setPitch(currentPitch)
-        val cleanText = text.replace(Regex("[*#`_]"), "").take(1200)
-        engine.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, "nexora_${System.currentTimeMillis()}")
     }
 
     fun stopSpeaking() {

@@ -44,9 +44,37 @@ object SystemUtils {
         return text.any { it in '\u0980'..'\u09FF' }
     }
 
+    fun safeDefaultTelemetry(): DeviceTelemetry = DeviceTelemetry(
+        isOnline = false,
+        networkType = "Checking...",
+        batteryPercent = 0,
+        isCharging = false,
+        deviceModel = try {
+            "${Build.MANUFACTURER.orEmpty().replaceFirstChar { it.uppercase() }} ${Build.MODEL.orEmpty()}".trim().ifBlank { "Android Device" }
+        } catch (_: Throwable) {
+            "Android Device"
+        },
+        androidVersion = "Android ${Build.VERSION.RELEASE ?: "?"} (API ${Build.VERSION.SDK_INT})",
+        mediaVolume = 0,
+        maxMediaVolume = 15,
+        ringerMode = AudioManager.RINGER_MODE_NORMAL,
+        brightness = 128,
+        canWriteSettings = false,
+        hasTorch = false
+    )
+
+    fun safeCanWriteSettings(context: Context): Boolean {
+        return try {
+            Settings.System.canWrite(context)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun getNetworkStatus(context: Context): Pair<Boolean, String> {
         return try {
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return false to "Unknown"
             val network = cm.activeNetwork ?: return false to "Offline"
             val caps = cm.getNetworkCapabilities(network) ?: return false to "Offline"
             when {
@@ -56,60 +84,69 @@ object SystemUtils {
                 caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) -> true to "Online"
                 else -> false to "Offline"
             }
-        } catch (e: Exception) {
+        } catch (_: Throwable) {
             false to "Unknown"
         }
     }
 
     fun readTelemetry(context: Context): DeviceTelemetry {
         val (online, netType) = getNetworkStatus(context)
-        val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-        val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batteryIntent = try {
+            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        } catch (_: Throwable) {
+            null
+        }
+        val level = try { batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1 } catch (_: Throwable) { -1 }
+        val scale = try { batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100 } catch (_: Throwable) { 100 }
+        val status = try { batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1 } catch (_: Throwable) { -1 }
         val pct = if (level >= 0 && scale > 0) (level * 100) / scale else 0
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
 
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val currentVol = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-        val maxVol = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        val ringer = audio.ringerMode
+        val audio = try { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager } catch (_: Throwable) { null }
+        val currentVol = try { audio?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0 } catch (_: Throwable) { 0 }
+        val maxVol = try { (audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15).coerceAtLeast(1) } catch (_: Throwable) { 15 }
+        val ringer = try { audio?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL } catch (_: Throwable) { AudioManager.RINGER_MODE_NORMAL }
 
         val brightness = try {
             Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             128
         }
 
         val torchCameraId = findTorchCameraId(context)
+        val model = try {
+            "${Build.MANUFACTURER.orEmpty().replaceFirstChar { it.uppercase() }} ${Build.MODEL.orEmpty()}".trim().ifBlank { "Android Device" }
+        } catch (_: Throwable) {
+            "Android Device"
+        }
 
         return DeviceTelemetry(
             isOnline = online,
             networkType = netType,
             batteryPercent = pct,
             isCharging = charging,
-            deviceModel = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
-            androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            deviceModel = model,
+            androidVersion = "Android ${Build.VERSION.RELEASE ?: "?"} (API ${Build.VERSION.SDK_INT})",
             mediaVolume = currentVol,
             maxMediaVolume = maxVol,
             ringerMode = ringer,
             brightness = brightness,
-            canWriteSettings = Settings.System.canWrite(context),
+            canWriteSettings = safeCanWriteSettings(context),
             hasTorch = torchCameraId != null
         )
     }
 
     private fun findTorchCameraId(context: Context): String? {
         return try {
-            val cm = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return null
             cm.cameraIdList.firstOrNull { id ->
                 val chars = cm.getCameraCharacteristics(id)
                 chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
                     chars.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Torch unavailable: ${e.message}")
+        } catch (t: Throwable) {
+            Log.w(TAG, "Torch unavailable: ${t.message}")
             null
         }
     }
