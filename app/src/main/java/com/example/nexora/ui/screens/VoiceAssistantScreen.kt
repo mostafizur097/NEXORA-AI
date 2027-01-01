@@ -161,7 +161,7 @@ fun VoiceAssistantScreen(
                 text = when {
                     voiceState.partialTranscript.isNotBlank() -> "\"${voiceState.partialTranscript}\""
                     voiceState.lastError != null -> voiceState.lastError
-                    else -> "Try: \"হ্যালো নেক্সোরা\", \"Chrome খোলো\", \"Wi-Fi সেটিংস খোলো\", or \"Remind me to check GitHub\"."
+                    else -> "Try: \"হ্যালো ভাবনা\", \"Chrome খোলো\", \"Wi-Fi সেটিংস খোলো\", or \"Remind me to check GitHub\"."
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (voiceState.lastError != null) sem.warning else MaterialTheme.colorScheme.onSurface,
@@ -200,8 +200,8 @@ fun VoiceAssistantScreen(
                     if (voiceState.isSpeaking) vm.voiceManager.stopSpeaking()
                     else vm.voiceManager.speak(
                         if (settings.language == NexoraLanguage.BENGALI)
-                            "হ্যালো, আমি নেক্সোরা এআই। আমি আপনার সাহায্যের জন্য প্রস্তুত।"
-                        else "Hello, I am NEXORA AI. Ready for your command.",
+                            "হ্যালো, আমি ভাবনা এআই। আমি আপনার সাহায্যের জন্য প্রস্তুত।"
+                        else "Hello, I am Bhabona Ai. Ready for your command.",
                         settings.language
                     )
                 },

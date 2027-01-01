@@ -45,15 +45,23 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sem = LocalNexoraColors.current
-    val shape = RoundedCornerShape(20.dp)
-    val border = BorderStroke(1.dp, borderColor ?: sem.glassBorder)
+    val shape = RoundedCornerShape(22.dp)
+    val border = BorderStroke(
+        width = 1.dp,
+        color = borderColor ?: sem.glassBorder
+    )
+    val surfaceColor = if (sem.isDark) {
+        sem.glassFill.copy(alpha = 0.86f)
+    } else {
+        sem.glassFill
+    }
 
     if (onClick != null) {
         Surface(
             onClick = onClick,
             modifier = modifier,
             shape = shape,
-            color = sem.glassFill,
+            color = surfaceColor,
             border = border,
             tonalElevation = 0.dp
         ) {
@@ -63,7 +71,7 @@ fun GlassCard(
         Surface(
             modifier = modifier,
             shape = shape,
-            color = sem.glassFill,
+            color = surfaceColor,
             border = border,
             tonalElevation = 0.dp
         ) {
@@ -82,11 +90,11 @@ fun StatusPill(
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = dotColor.copy(alpha = if (sem.isDark) 0.14f else 0.12f),
-        border = BorderStroke(1.dp, dotColor.copy(alpha = 0.40f))
+        color = dotColor.copy(alpha = if (sem.isDark) 0.14f else 0.10f),
+        border = BorderStroke(1.dp, dotColor.copy(alpha = if (sem.isDark) 0.38f else 0.32f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -98,9 +106,10 @@ fun StatusPill(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = dotColor,
+                color = if (sem.isDark) dotColor else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -153,25 +162,45 @@ fun NexoraAmbientBackdrop(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
 ) {
     val sem = LocalNexoraColors.current
-    val brush = if (sem.isDark) {
+    val baseBrush = if (sem.isDark) {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFF0A1633),
-                Color(0xFF050A18),
-                Color(0xFF040814)
+                Color(0xFF0A142D),
+                Color(0xFF060B18),
+                Color(0xFF030712)
             )
         )
     } else {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFFE7F0FE),
-                Color(0xFFF3F7FD),
-                Color(0xFFF7FAFF)
+                Color(0xFFE9F2FF),
+                Color(0xFFF3F7FE),
+                Color(0xFFF8FAFF)
             )
         )
     }
+    val topGlow = if (sem.isDark) {
+        Brush.radialGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                sem.cyan.copy(alpha = 0.08f),
+                Color.Transparent
+            ),
+            radius = 900f
+        )
+    } else {
+        Brush.radialGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                Color.Transparent
+            ),
+            radius = 850f
+        )
+    }
     Box(
-        modifier = modifier.background(brush),
+        modifier = modifier
+            .background(baseBrush)
+            .background(topGlow),
         content = content
     )
 }

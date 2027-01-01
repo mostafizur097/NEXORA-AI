@@ -374,7 +374,7 @@ class NexoraRepository(private val context: Context) {
         val aliasList = getAliasesSnapshot()
         val cmdList = getCustomCommandsSnapshot()
         val root = JSONObject()
-        root.put("app", "NEXORA AI")
+        root.put("app", "Bhabona Ai")
         root.put("version", "1.1.0")
         root.put("exportedAt", System.currentTimeMillis())
 

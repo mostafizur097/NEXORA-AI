@@ -28,7 +28,7 @@ object TermuxBridge {
             title = "Start FastAPI Server",
             category = "FastAPI",
             command = "uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
-            description = "Runs optional NEXORA local backend on localhost:8000."
+            description = "Runs optional Bhabona Ai local backend on localhost:8000."
         ),
         TermuxTemplate(
             title = "Git Status & Log",
@@ -93,7 +93,7 @@ object TermuxBridge {
         if (highRiskPatterns.any { it.containsMatchIn(trimmed) }) {
             return CommandValidation(
                 CommandRisk.HIGH_RISK,
-                "Potentially destructive or privileged command detected. NEXORA will never auto-execute this without explicit approval."
+                "Potentially destructive or privileged command detected. Bhabona Ai will never auto-execute this without explicit approval."
             )
         }
         if (reviewPatterns.any { it.containsMatchIn(trimmed) }) {
@@ -111,7 +111,7 @@ object TermuxBridge {
 
     fun copyToClipboard(context: Context, command: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("NEXORA Termux Command", command))
+        cm.setPrimaryClip(ClipData.newPlainText("Bhabona Ai Termux Command", command))
     }
 
     fun openTermux(context: Context, commandToShare: String? = null): Result<String> {

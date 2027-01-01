@@ -62,7 +62,7 @@ fun WebResearchScreen(
                 if (currentSnap != null && currentSnap.error == null) {
                     IconButton(onClick = {
                         val export = buildString {
-                            appendLine("NEXORA AI Public Research Report")
+                            appendLine("Bhabona Ai Public Research Report")
                             appendLine("Domain: ${currentSnap.domain}")
                             appendLine("IPs: ${currentSnap.resolvedIps.joinToString(", ")}")
                             appendLine("HTTP: ${currentSnap.httpStatus}")

@@ -222,7 +222,7 @@ fun ControlHubScreen(
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Text("System Settings Panels", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Modern Android protects radio toggles; NEXORA opens the official system panels cleanly.",
+                "Modern Android protects radio toggles; Bhabona Ai opens the official system panels cleanly.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

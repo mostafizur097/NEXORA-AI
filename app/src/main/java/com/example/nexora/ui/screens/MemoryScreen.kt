@@ -154,7 +154,7 @@ fun MemoryScreen(
                 EmptyStatePanel(
                     icon = Icons.Rounded.Psychology,
                     title = "No memories yet",
-                    message = "Tap + to save preferences, rules, or facts that NEXORA AI should remember locally."
+                    message = "Tap + to save preferences, rules, or facts that Bhabona Ai should remember locally."
                 )
             } else {
                 LazyColumn(

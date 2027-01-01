@@ -155,7 +155,7 @@ private fun CrashReportScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "NEXORA AI Safe Recovery",
+                text = "Bhabona Ai Safe Recovery",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -316,37 +316,43 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showBottomBar) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                        tonalElevation = 0.dp
-                    ) {
-                        mainDestinations.forEach { dest ->
-                            val selected = currentRoute == dest.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    navController.navigate(dest.route) {
-                                        popUpTo("home") { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.activeIcon else dest.inactiveIcon,
-                                        contentDescription = dest.label
+                    Column {
+                        androidx.compose.material3.HorizontalDivider(
+                            thickness = 1.dp,
+                            color = sem.glassBorder
+                        )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            tonalElevation = 0.dp
+                        ) {
+                            mainDestinations.forEach { dest ->
+                                val selected = currentRoute == dest.route
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        navController.navigate(dest.route) {
+                                            popUpTo("home") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) dest.activeIcon else dest.inactiveIcon,
+                                            contentDescription = dest.label
+                                        )
+                                    },
+                                    label = { Text(dest.label, maxLines = 1, softWrap = false) },
+                                    modifier = Modifier.testTag("nav_${dest.route}"),
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = sem.cyan,
+                                        selectedTextColor = sem.cyan,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                },
-                                label = { Text(dest.label, maxLines = 1) },
-                                modifier = Modifier.testTag("nav_${dest.route}"),
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = sem.cyan,
-                                    selectedTextColor = sem.cyan,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            )
+                            }
                         }
                     }
                 }

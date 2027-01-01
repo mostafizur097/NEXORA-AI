@@ -166,7 +166,7 @@ fun TermuxScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Text("Security Note", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "Android isolates apps without root access. NEXORA validates commands first and hands them off securely to Termux so you stay in full control.",
+                    "Android isolates apps without root access. Bhabona Ai validates commands first and hands them off securely to Termux so you stay in full control.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

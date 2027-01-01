@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,28 +26,32 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,12 +60,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.nexora.core.isFirebaseReady
 import com.example.nexora.data.ChatMessageEntity
 import com.example.nexora.ui.AiStreamState
 import com.example.nexora.ui.NexoraViewModel
@@ -84,6 +96,7 @@ fun DashboardScreen(
     val voice by vm.voiceState.collectAsStateWithLifecycle()
     val allTasks by vm.tasks.collectAsStateWithLifecycle()
     val pendingTasks = allTasks.count { !it.isCompleted }
+    val firebaseReady = remember(context) { isFirebaseReady(context) }
 
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -99,7 +112,7 @@ fun DashboardScreen(
     }
 
     LaunchedEffect(messages.size, aiState) {
-        val total = messages.size + (if (aiState is AiStreamState.Streaming || aiState is AiStreamState.Thinking) 1 else 0)
+        val total = messages.size + (if (aiState is AiStreamState.Streaming || aiState is AiStreamState.Thinking || aiState is AiStreamState.Error) 1 else 0)
         if (total > 0) {
             listState.animateScrollToItem(total)
         }
@@ -113,53 +126,95 @@ fun DashboardScreen(
         else -> OrbMode.IDLE
     }
 
+    val aiBadgeLabel = when {
+        settings.emergencyStopActive -> "PAUSED"
+        !firebaseReady -> "SETUP"
+        telemetry.isOnline -> "AI READY"
+        else -> "OFFLINE"
+    }
+    val aiBadgeColor = when {
+        settings.emergencyStopActive -> sem.danger
+        !firebaseReady -> sem.warning
+        telemetry.isOnline -> sem.success
+        else -> sem.warning
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 14.dp)
     ) {
-        // Top Header Bar
+        // Modern Top Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(top = 8.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Bhabona Ai",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    StatusPill(label = aiBadgeLabel, dotColor = aiBadgeColor)
+                }
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "NEXORA AI",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = if (settings.emergencyStopActive) "EMERGENCY STOP ACTIVE" else settings.modelChoice.displayName,
+                    text = if (settings.emergencyStopActive) {
+                        "Emergency stop is active"
+                    } else {
+                        "${settings.modelChoice.displayName} • Personal Agent"
+                    },
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (settings.emergencyStopActive) sem.danger else sem.cyan
+                    color = if (settings.emergencyStopActive) sem.danger else sem.cyan,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            IconButton(
-                onClick = { vm.clearChatHistory() },
-                modifier = Modifier.testTag("clear_chat_button")
+            Surface(
+                shape = CircleShape,
+                color = sem.glassFill,
+                border = BorderStroke(1.dp, sem.glassBorder)
             ) {
-                Icon(
-                    Icons.Rounded.DeleteSweep,
-                    contentDescription = "Clear chat",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                IconButton(
+                    onClick = { vm.clearChatHistory() },
+                    modifier = Modifier.testTag("clear_chat_button")
+                ) {
+                    Icon(
+                        Icons.Rounded.DeleteSweep,
+                        contentDescription = "Clear chat",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-            IconButton(
-                onClick = { onNavigate("settings") },
-                modifier = Modifier.testTag("open_settings_button")
+            Surface(
+                shape = CircleShape,
+                color = sem.glassFill,
+                border = BorderStroke(1.dp, sem.glassBorder)
             ) {
-                Icon(
-                    Icons.Rounded.Settings,
-                    contentDescription = "Settings",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
+                IconButton(
+                    onClick = { onNavigate("settings") },
+                    modifier = Modifier.testTag("open_settings_button")
+                ) {
+                    Icon(
+                        Icons.Rounded.Settings,
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
 
-        // Status Telemetry Strip
+        // Sleek Status Telemetry Strip
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -185,27 +240,32 @@ fun DashboardScreen(
             )
         }
 
-        // Message Stream + Orb Hero Header
+        // Chat Stream + Redesigned Hero Orb Card
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    borderColor = if (settings.emergencyStopActive) sem.danger.copy(alpha = 0.7f) else null
+                    borderColor = when {
+                        settings.emergencyStopActive -> sem.danger.copy(alpha = 0.7f)
+                        voice.isListening -> sem.cyan.copy(alpha = 0.7f)
+                        else -> sem.glassBorder
+                    }
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         NexoraOrb(
                             mode = orbMode,
-                            size = 86.dp,
+                            size = 84.dp,
                             rmsLevel = voice.rmsLevel,
                             onClick = {
                                 if (voice.isListening) {
@@ -219,34 +279,52 @@ fun DashboardScreen(
                                 }
                             }
                         )
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Text(
                                 text = when (orbMode) {
                                     OrbMode.LISTENING -> "শুনছি... / Listening..."
                                     OrbMode.THINKING -> "ভাবছি... / Processing..."
                                     OrbMode.SPEAKING -> "বলছি... / Speaking..."
                                     OrbMode.EMERGENCY -> "Paused by Emergency Stop"
-                                    OrbMode.IDLE -> if (settings.userName.isNotBlank()) "হ্যালো, ${settings.userName}" else "Ready for your command"
+                                    OrbMode.IDLE -> if (settings.userName.isNotBlank()) {
+                                        "হ্যালো, ${settings.userName}"
+                                    } else {
+                                        "Ready for your command"
+                                    }
                                 },
                                 style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = if (voice.isListening && voice.partialTranscript.isNotBlank()) {
                                     voice.partialTranscript
                                 } else {
-                                    "Tap the orb to speak in Bengali or English, or type below."
+                                    "বাংলা বা ইংরেজিতে বলুন, অথবা নিচে লিখুন।"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                QuickMiniChip("Tasks", Icons.Rounded.TaskAlt) { onNavigate("productivity") }
-                                QuickMiniChip("Browser", Icons.Rounded.Public) { onNavigate("browser") }
-                                QuickMiniChip("Termux", Icons.Rounded.Terminal) { onNavigate("termux") }
-                            }
                         }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Full-width scrollable Quick Tools strip (prevents Termux vertical wrapping)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickMiniChip("Tasks", Icons.Rounded.TaskAlt) { onNavigate("productivity") }
+                        QuickMiniChip("Browser", Icons.Rounded.Public) { onNavigate("browser") }
+                        QuickMiniChip("Termux", Icons.Rounded.Terminal) { onNavigate("termux") }
+                        QuickMiniChip("Calling", Icons.Rounded.Call) { onNavigate("calling") }
+                        QuickMiniChip("Research", Icons.Rounded.TravelExplore) { onNavigate("research") }
                     }
                 }
             }
@@ -260,7 +338,7 @@ fun DashboardScreen(
 
             if (aiState is AiStreamState.Thinking) {
                 item {
-                    GlassCard(modifier = Modifier.fillMaxWidth(0.75f)) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(0.78f)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -271,7 +349,7 @@ fun DashboardScreen(
                                 color = sem.cyan
                             )
                             Text(
-                                "NEXORA AI is thinking...",
+                                "Bhabona Ai is thinking...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -292,22 +370,63 @@ fun DashboardScreen(
             } else if (aiState is AiStreamState.Error) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        border = BorderStroke(1.dp, sem.danger.copy(alpha = 0.5f)),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f),
+                        border = BorderStroke(1.dp, sem.danger.copy(alpha = 0.55f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = sem.danger)
-                            Text(
-                                text = aiState.message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ErrorOutline,
+                                    contentDescription = "Error",
+                                    tint = sem.danger
+                                )
+                                Text(
+                                    text = aiState.message,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    onClick = { vm.retryLastPrompt() },
+                                    border = BorderStroke(1.dp, sem.danger.copy(alpha = 0.65f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                    ),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("retry_command_button")
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Refresh,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Retry", maxLines = 1, softWrap = false)
+                                }
+                                TextButton(
+                                    onClick = { onNavigate("settings") },
+                                    colors = ButtonDefaults.textButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                    ),
+                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                ) {
+                                    Text("AI Config", maxLines = 1, softWrap = false)
+                                }
+                            }
                         }
                     }
                 }
@@ -334,90 +453,126 @@ fun DashboardScreen(
                 Surface(
                     onClick = { vm.sendCommand(chip) },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = sem.glassFill,
                     border = BorderStroke(1.dp, sem.glassBorder),
-                    modifier = Modifier.testTag("quick_chip")
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("quick_chip")
                 ) {
                     Text(
                         text = chip,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                     )
                 }
             }
         }
 
-        // Command Composer Bar
-        Row(
+        // Unified Floating Capsule Composer Bar
+        Surface(
+            shape = RoundedCornerShape(30.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = if (sem.isDark) 0.94f else 0.98f),
+            border = BorderStroke(1.dp, sem.glassBorder),
+            tonalElevation = 2.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(bottom = 10.dp)
         ) {
-            OutlinedTextField(
-                value = inputText,
-                onValueChange = { inputText = it },
-                placeholder = { Text("Ask in বাংলা or English...") },
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .testTag("command_input"),
-                shape = RoundedCornerShape(24.dp),
-                maxLines = 3,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = sem.glassBorder,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-            Surface(
-                onClick = {
-                    if (voice.isListening) {
-                        vm.voiceManager.stopListening()
-                    } else {
-                        val granted = ContextCompat.checkSelfPermission(
-                            context, Manifest.permission.RECORD_AUDIO
-                        ) == PackageManager.PERMISSION_GRANTED
-                        if (granted) vm.voiceManager.startListening(settings.language)
-                        else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                    }
-                },
-                shape = CircleShape,
-                color = if (voice.isListening) sem.danger else MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier
-                    .size(50.dp)
-                    .testTag("dashboard_mic_button")
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (voice.isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
-                        contentDescription = if (voice.isListening) "Stop listening" else "Voice command",
-                        tint = if (voice.isListening) MaterialTheme.colorScheme.onPrimary else sem.cyan
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (inputText.isEmpty()) {
+                        Text(
+                            text = "Ask in বাংলা or English...",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    BasicTextField(
+                        value = inputText,
+                        onValueChange = { inputText = it },
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        cursorBrush = SolidColor(sem.cyan),
+                        maxLines = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("command_input")
                     )
                 }
-            }
-            Surface(
-                onClick = {
-                    val toSend = inputText.trim()
-                    if (toSend.isNotEmpty()) {
-                        inputText = ""
-                        vm.sendCommand(toSend)
+
+                Surface(
+                    onClick = {
+                        if (voice.isListening) {
+                            vm.voiceManager.stopListening()
+                        } else {
+                            val granted = ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.RECORD_AUDIO
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (granted) vm.voiceManager.startListening(settings.language)
+                            else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                    shape = CircleShape,
+                    color = if (voice.isListening) sem.danger else MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("dashboard_mic_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (voice.isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                            contentDescription = if (voice.isListening) "Stop listening" else "Voice command",
+                            tint = if (voice.isListening) Color.White else sem.cyan
+                        )
                     }
-                },
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(50.dp)
-                    .testTag("send_command_button")
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Send,
-                        contentDescription = "Send command",
-                        tint = MaterialTheme.colorScheme.onPrimary
+                }
+
+                val sendBrush = Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary
                     )
+                )
+                Surface(
+                    onClick = {
+                        val toSend = inputText.trim()
+                        if (toSend.isNotEmpty()) {
+                            inputText = ""
+                            vm.sendCommand(toSend)
+                        }
+                    },
+                    shape = CircleShape,
+                    color = Color.Transparent,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(sendBrush)
+                        .testTag("send_command_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Send,
+                            contentDescription = "Send command",
+                            tint = Color.White
+                        )
+                    }
                 }
             }
         }
@@ -427,22 +582,36 @@ fun DashboardScreen(
 @Composable
 private fun QuickMiniChip(
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     onClick: () -> Unit
 ) {
+    val sem = LocalNexoraColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (sem.isDark) 0.52f else 0.72f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+        modifier = Modifier.minimumInteractiveComponentSize()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.secondary)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = sem.cyan
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false
+            )
         }
     }
 }
@@ -454,28 +623,52 @@ private fun ChatBubble(
 ) {
     val isUser = message.role == "user"
     val sem = LocalNexoraColors.current
+    val bubbleShape = RoundedCornerShape(
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = if (isUser) 20.dp else 6.dp,
+        bottomEnd = if (isUser) 6.dp else 20.dp
+    )
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
     ) {
-        Surface(
-            shape = RoundedCornerShape(
-                topStart = 18.dp,
-                topEnd = 18.dp,
-                bottomStart = if (isUser) 18.dp else 4.dp,
-                bottomEnd = if (isUser) 4.dp else 18.dp
-            ),
-            color = if (isUser) MaterialTheme.colorScheme.primary else sem.glassFill,
-            border = if (isUser) null else BorderStroke(1.dp, sem.glassBorder),
-            modifier = Modifier.widthIn(max = 310.dp)
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+        if (isUser) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 310.dp)
+                    .clip(bubbleShape)
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                Color(0xFF3949AB)
+                            )
+                        )
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
                 Text(
                     text = message.text,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    color = Color.White
                 )
-                if (!isUser) {
+            }
+        } else {
+            Surface(
+                shape = bubbleShape,
+                color = sem.glassFill.copy(alpha = if (sem.isDark) 0.9f else 1f),
+                border = BorderStroke(1.dp, sem.glassBorder),
+                modifier = Modifier.widthIn(max = 320.dp)
+            ) {
+                Column(modifier = Modifier.padding(start = 15.dp, end = 8.dp, top = 12.dp, bottom = 6.dp)) {
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(end = 7.dp)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -484,19 +677,21 @@ private fun ChatBubble(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Icon(
                                 Icons.Rounded.CheckCircle,
                                 contentDescription = null,
                                 tint = sem.cyan,
-                                modifier = Modifier.size(12.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                             Text(
                                 text = message.modelUsed.ifBlank { message.intentTag },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                         if (message.modelUsed != "streaming") {

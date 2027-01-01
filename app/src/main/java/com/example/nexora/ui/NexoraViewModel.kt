@@ -19,6 +19,7 @@ import com.example.nexora.core.NexoraLanguage
 import com.example.nexora.core.NexoraPreferences
 import com.example.nexora.core.SystemUtils
 import com.example.nexora.core.UserSettings
+import com.example.nexora.core.isFirebaseReady
 import com.example.nexora.data.AutomationLogEntity
 import com.example.nexora.data.ChatMessageEntity
 import com.example.nexora.data.ContactAliasEntity
@@ -163,6 +164,7 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     val voiceState: StateFlow<VoiceUiState> = voiceManager.state
 
     private var activeAiJob: Job? = null
+    private var lastFailedPrompt: String? = null
 
     init {
         refreshTelemetry()
@@ -227,12 +229,12 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
                 repository.addMemory("Preference", "User Name", userName, language.code)
             }
             val welcome = if (language == NexoraLanguage.BENGALI) {
-                "স্বাগতম${if (userName.isNotBlank()) " $userName" else ""}! আমি NEXORA AI। ভয়েস বা টেক্সটে বাংলা ও ইংরেজিতে যেকোনো কমান্ড দিন।"
+                "স্বাগতম${if (userName.isNotBlank()) " $userName" else ""}! আমি Bhabona Ai। ভয়েস বা টেক্সটে বাংলা ও ইংরেজিতে যেকোনো প্রশ্ন বা কমান্ড দিন।"
             } else {
-                "Welcome${if (userName.isNotBlank()) ", $userName" else ""}! I am NEXORA AI. Give me any voice or text command in Bengali or English."
+                "Welcome${if (userName.isNotBlank()) ", $userName" else ""}! I am Bhabona Ai. Ask anything or give voice/text commands in Bengali or English."
             }
             if (messages.value.isEmpty()) {
-                repository.addMessage("model", welcome, language.code, "WELCOME", "nexora-core")
+                repository.addMessage("model", welcome, language.code, "WELCOME", "bhabona-core")
             }
         }
     }
@@ -439,6 +441,11 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
         return true
     }
 
+    fun retryLastPrompt() {
+        val last = lastFailedPrompt ?: return
+        sendCommand(last)
+    }
+
     private fun runGeminiChat(
         prompt: String,
         lang: String,
@@ -446,7 +453,18 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
         fromVoice: Boolean
     ) {
         activeAiJob?.cancel()
+        lastFailedPrompt = prompt
         activeAiJob = viewModelScope.launch {
+            if (!isFirebaseReady(appContext)) {
+                val msg = if (lang == "bn") {
+                    "Firebase AI এখনো চালু হয়নি। প্যাকেজ `com.bhaboba.ai`-এর জন্য সঠিক `google-services.json` যুক্ত করে নতুন APK বিল্ড করুন।"
+                } else {
+                    "Firebase AI is not initialized in this build. Make sure `google-services.json` for `com.bhaboba.ai` is included and rebuild the app."
+                }
+                _aiState.value = AiStreamState.Error(msg)
+                repository.logAction(prompt, lang, "AI_CHAT", "FAILED", "FirebaseApp not initialized")
+                return@launch
+            }
             _aiState.value = AiStreamState.Thinking
             try {
                 val memoriesSnapshot = repository.getMemoriesSnapshot()
@@ -463,6 +481,7 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 )
                 if (fullReply.isNotBlank()) {
+                    lastFailedPrompt = null
                     repository.addMessage("model", fullReply, lang, "GEMINI_CHAT", usedModel)
                     repository.logAction(prompt, lang, "AI_CHAT", "SUCCESS", "Replied via $usedModel")
                     _aiState.value = AiStreamState.Idle
@@ -481,9 +500,18 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
                 throw e
             } catch (e: Exception) {
                 Log.e(tag, "AI chat failed", e)
-                val msg = e.localizedMessage ?: "Gemini AI request failed."
+                val raw = e.localizedMessage ?: "Gemini AI request failed."
+                val msg = if (raw.contains("Default FirebaseApp is not initialized", ignoreCase = true)) {
+                    if (lang == "bn") {
+                        "Firebase AI ইনিশিয়ালাইজ হয়নি। `com.bhaboba.ai` প্যাকেজের `google-services.json` যুক্ত করে নতুন বিল্ড করুন।"
+                    } else {
+                        "Firebase AI is not initialized for this package. Ensure `google-services.json` matches `com.bhaboba.ai` and rebuild."
+                    }
+                } else {
+                    raw
+                }
                 _aiState.value = AiStreamState.Error(msg)
-                repository.logAction(prompt, lang, "AI_CHAT", "FAILED", msg)
+                repository.logAction(prompt, lang, "AI_CHAT", "FAILED", raw)
             }
         }
     }
@@ -521,7 +549,7 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
     fun requestCallApproval(name: String, phone: String) {
         _pendingApproval.value = PendingApproval(
             title = "Confirm Outgoing Call",
-            description = "Call $name ($phone)? NEXORA never places calls silently without confirmation.",
+            description = "Call $name ($phone)? Bhabona Ai never places calls silently without confirmation.",
             actionType = "CALL",
             payload = phone
         )
@@ -767,7 +795,7 @@ Summarize what this public site appears to do, its observed security header post
     fun exportAllData() {
         viewModelScope.launch {
             val json = repository.exportMemoriesAsJson()
-            SystemUtils.shareText(appContext, "NEXORA AI Data Export", json)
+            SystemUtils.shareText(appContext, "Bhabona Ai Data Export", json)
         }
     }
 

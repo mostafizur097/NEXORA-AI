@@ -69,7 +69,7 @@ class AiBrainRepository {
         val nameLine = if (userName.isNotBlank()) "User's preferred name: $userName." else ""
 
         return """
-You are NEXORA AI v1.1.0, a secure, bilingual (Bengali & English) personal Android AI super agent.
+You are Bhabona Ai v1.1.0, a secure, bilingual (Bengali & English) personal Android AI super agent.
 Mission: Help the user think, plan, write, summarize, research public information, and use supported Android workflows safely.
 $nameLine
 Language rule: $langRule
@@ -127,7 +127,7 @@ Safety rules:
             },
             systemInstruction = content {
                 text(
-                    "You are NEXORA AI's multi-step task planner. Output clear, safe, Android-feasible steps. Mark calling, sending messages, publishing, deleting files, or terminal modifications as requiresApproval=true."
+                    "You are Bhabona Ai's multi-step task planner. Output clear, safe, Android-feasible steps. Mark calling, sending messages, publishing, deleting files, or terminal modifications as requiresApproval=true."
                 )
             }
         )

@@ -32,11 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nexora.core.AiModelChoice
 import com.example.nexora.core.NexoraLanguage
 import com.example.nexora.core.UserSettings
+import com.example.nexora.core.isFirebaseReady
 import com.example.nexora.data.CustomCommandEntity
 import com.example.nexora.ui.NexoraViewModel
 import com.example.nexora.ui.components.GlassCard
@@ -51,7 +54,10 @@ fun SettingsScreen(
     customCommands: List<CustomCommandEntity>,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     val sem = LocalNexoraColors.current
+    val storageStatus by vm.storageStatus.collectAsStateWithLifecycle()
+    val firebaseReady = remember(context) { isFirebaseReady(context) }
     var nameInput by remember(settings.userName) { mutableStateOf(settings.userName) }
     var showAddCmd by remember { mutableStateOf(false) }
 
@@ -77,7 +83,10 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("AI Brain Configuration", style = MaterialTheme.typography.titleMedium)
-                    StatusPill(label = "FIREBASE AI", dotColor = sem.success)
+                    StatusPill(
+                        label = if (firebaseReady) "FIREBASE READY" else "CONFIG NEEDED",
+                        dotColor = if (firebaseReady) sem.success else sem.warning
+                    )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -191,13 +200,19 @@ fun SettingsScreen(
 
             // About & Android Limitations
             GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text("About NEXORA AI", style = MaterialTheme.typography.titleMedium)
+                Text("About Bhabona Ai", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Package: com.nexora.ai", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
+                Text("Package: com.bhaboba.ai", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
                 Text("Version: v1.1.0 (110)", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
+                Text("Storage: $storageStatus", style = MaterialTheme.typography.labelMedium, color = sem.cyan)
+                Text(
+                    "Firebase AI: ${if (firebaseReady) "Initialized & Ready" else "Needs google-services.json for com.bhaboba.ai"}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (firebaseReady) sem.success else sem.warning
+                )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Your Personal AI. Your Digital Assistant. Your Control Center.\n\nAndroid Platform Note: Standard apps cannot shut down the phone, silently toggle protected system radios (Wi-Fi/Airplane), bypass OTP/CAPTCHA/biometrics, or record calls secretly. NEXORA uses official Android Intents, Settings Panels, Room, Telecom roles, and transparent user approvals.",
+                    "Your Personal AI. Your Digital Assistant. Your Control Center.\n\nAndroid Platform Note: Standard apps cannot shut down the phone, silently toggle protected system radios (Wi-Fi/Airplane), bypass OTP/CAPTCHA/biometrics, or record calls secretly. Bhabona Ai uses official Android Intents, Settings Panels, Room, Telecom roles, and transparent user approvals.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

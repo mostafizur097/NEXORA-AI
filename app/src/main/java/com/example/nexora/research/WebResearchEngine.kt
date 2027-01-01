@@ -44,7 +44,7 @@ object WebResearchEngine {
 
             val req = Request.Builder()
                 .url(fullUrl)
-                .header("User-Agent", "NEXORA-AI-Research/1.1.0 (Ethical Public Metadata Inspector)")
+                .header("User-Agent", "Bhabona-Ai-Research/1.1.0 (Ethical Public Metadata Inspector)")
                 .build()
 
             client.newCall(req).execute().use { resp ->

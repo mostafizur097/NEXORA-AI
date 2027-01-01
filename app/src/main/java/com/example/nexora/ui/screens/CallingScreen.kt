@@ -265,7 +265,7 @@ fun CallingScreen(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Answering or ending incoming calls programmatically requires Android's Default Dialer role (Telecom API). NEXORA never performs secret call recording or unauthorized monitoring.",
+                    "Answering or ending incoming calls programmatically requires Android's Default Dialer role (Telecom API). Bhabona Ai never performs secret call recording or unauthorized monitoring.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

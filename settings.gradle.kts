@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "NEXORA AI"
+rootProject.name = "Bhabona Ai"
 
 include(":app")

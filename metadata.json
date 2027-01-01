@@ -1,5 +1,5 @@
 {
-  "name": "NEXORA AI",
+  "name": "Bhabona Ai",
   "description": "Bilingual Bengali & English personal AI super agent with voice assistant, Android device controls, calling assistant, browser automation, local Room memory, productivity tools, Termux launcher, web research, and security center.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

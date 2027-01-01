@@ -68,12 +68,13 @@ fun SplashScreen(onFinished: () -> Unit) {
             ) {
                 NexoraOrb(mode = OrbMode.THINKING, size = 180.dp)
                 Text(
-                    text = "NEXORA AI",
+                    text = "Bhabona Ai",
                     style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "v1.1.0  •  Personal Super Agent",
+                    text = "v1.1.0  •  Personal AI Agent",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -111,8 +112,9 @@ fun OnboardingScreen(
             Spacer(modifier = Modifier.height(8.dp))
             NexoraOrb(mode = OrbMode.IDLE, size = 132.dp)
             Text(
-                text = "Welcome to NEXORA AI",
+                text = "Welcome to Bhabona Ai",
                 style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
@@ -209,7 +211,7 @@ fun OnboardingScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    text = "Launch NEXORA AI",
+                    text = "Launch Bhabona Ai",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

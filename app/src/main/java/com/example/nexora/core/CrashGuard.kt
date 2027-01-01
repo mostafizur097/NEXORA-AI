@@ -101,7 +101,7 @@ object CrashGuard {
     fun copyReport(context: Context, report: SavedCrashReport) {
         try {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            cm?.setPrimaryClip(ClipData.newPlainText("NEXORA AI Crash Report", report.fullTrace))
+            cm?.setPrimaryClip(ClipData.newPlainText("Bhabona Ai Crash Report", report.fullTrace))
             Toast.makeText(context, "Crash report copied", Toast.LENGTH_SHORT).show()
         } catch (_: Throwable) {
         }
