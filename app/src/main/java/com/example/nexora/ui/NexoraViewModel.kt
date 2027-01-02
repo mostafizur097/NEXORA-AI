@@ -21,6 +21,7 @@ import com.example.nexora.core.NexoraPreferences
 import com.example.nexora.core.SystemUtils
 import com.example.nexora.core.UserSettings
 import com.example.nexora.core.VoicePersona
+import com.example.nexora.core.getFirebaseInitDiagnostic
 import com.example.nexora.core.isFirebaseReady
 import com.example.nexora.data.AutomationLogEntity
 import com.example.nexora.data.ChatMessageEntity
@@ -606,13 +607,14 @@ class NexoraViewModel(application: Application) : AndroidViewModel(application) 
         lastFailedPrompt = prompt
         activeAiJob = viewModelScope.launch {
             if (!isFirebaseReady(appContext)) {
+                val diag = getFirebaseInitDiagnostic()?.let { "\n\nDetails: $it" }.orEmpty()
                 val msg = if (lang == "bn") {
-                    "Firebase AI এখনো চালু হয়নি। প্যাকেজ `com.bhaboba.ai`-এর জন্য সঠিক `google-services.json` যুক্ত করে নতুন APK বিল্ড করুন।"
+                    "Firebase AI এখনো চালু হয়নি। প্যাকেজ `com.bhaboba.ai`-এর জন্য সঠিক `google-services.json` যুক্ত করে নতুন APK বিল্ড করুন।$diag"
                 } else {
-                    "Firebase AI is not initialized in this build. Make sure `google-services.json` for `com.bhaboba.ai` is included and rebuild the app."
+                    "Firebase AI is not initialized in this build. Make sure `google-services.json` for `com.bhaboba.ai` is included and rebuild the app.$diag"
                 }
                 _aiState.value = AiStreamState.Error(msg)
-                repository.logAction(prompt, lang, "AI_CHAT", "FAILED", "FirebaseApp not initialized")
+                repository.logAction(prompt, lang, "AI_CHAT", "FAILED", "FirebaseApp not initialized: ${diag.trim()}")
                 return@launch
             }
             _aiState.value = AiStreamState.Thinking

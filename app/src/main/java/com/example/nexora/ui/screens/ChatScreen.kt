@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -110,7 +111,8 @@ import com.example.ui.theme.LocalNexoraColors
 @Composable
 fun ChatScreen(
     vm: NexoraViewModel,
-    aiState: AiStreamState
+    aiState: AiStreamState,
+    onOpenMenu: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val sem = LocalNexoraColors.current
@@ -163,10 +165,16 @@ fun ChatScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            IconButton(
+                onClick = onOpenMenu,
+                modifier = Modifier.testTag("chat_open_menu_button")
+            ) {
+                Icon(Icons.Rounded.Menu, contentDescription = "Open menu", tint = MaterialTheme.colorScheme.onSurface)
+            }
             IconButton(
                 onClick = { showHistorySheet = true },
                 modifier = Modifier.testTag("chat_history_button")

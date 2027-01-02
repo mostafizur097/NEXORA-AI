@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
@@ -104,6 +105,7 @@ fun DashboardScreen(
     vm: NexoraViewModel,
     messages: List<ChatMessageEntity>,
     aiState: AiStreamState,
+    onOpenMenu: () -> Unit = {},
     onNavigate: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -169,6 +171,22 @@ fun DashboardScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Surface(
+                shape = CircleShape,
+                color = sem.glassFill,
+                border = BorderStroke(1.dp, sem.glassBorder)
+            ) {
+                IconButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier.testTag("open_menu_button")
+                ) {
+                    Icon(
+                        Icons.Rounded.Menu,
+                        contentDescription = "Open menu",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
             Column(modifier = Modifier.weight(1f)) {
                 val greeting = remember {
                     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)

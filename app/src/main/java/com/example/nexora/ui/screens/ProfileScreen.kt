@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
@@ -69,6 +70,7 @@ import com.example.ui.theme.LocalNexoraColors
 @Composable
 fun ProfileScreen(
     vm: NexoraViewModel,
+    onOpenMenu: () -> Unit = {},
     onNavigate: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -92,6 +94,27 @@ fun ProfileScreen(
         contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                androidx.compose.material3.IconButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier.testTag("profile_open_menu_button")
+                ) {
+                    Icon(Icons.Rounded.Menu, contentDescription = "Open menu", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                Text(
+                    text = "Profile & Workspace",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
+
         // Profile Hero Card
         item {
             GlassCard(

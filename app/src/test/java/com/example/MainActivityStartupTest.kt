@@ -43,6 +43,11 @@ class MainActivityStartupTest {
         }
 
         composeRule.onNodeWithTag("command_input").assertExists()
+        composeRule.onNodeWithTag("open_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_close_button").assertExists()
+        composeRule.onNodeWithTag("drawer_close_button").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("nav_chat").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("chat_message_input").assertExists()

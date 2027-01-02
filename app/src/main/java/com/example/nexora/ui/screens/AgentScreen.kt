@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.StopCircle
@@ -59,6 +60,7 @@ fun AgentScreen(
     vm: NexoraViewModel,
     tasks: List<TaskItemEntity>,
     logs: List<AutomationLogEntity>,
+    onOpenMenu: () -> Unit = {},
     onNavigate: (String) -> Unit
 ) {
     val sem = LocalNexoraColors.current
@@ -78,9 +80,15 @@ fun AgentScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            androidx.compose.material3.IconButton(
+                onClick = onOpenMenu,
+                modifier = Modifier.testTag("agent_open_menu_button")
+            ) {
+                Icon(Icons.Rounded.Menu, contentDescription = "Open menu", tint = MaterialTheme.colorScheme.onSurface)
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "Personal AI Agent",

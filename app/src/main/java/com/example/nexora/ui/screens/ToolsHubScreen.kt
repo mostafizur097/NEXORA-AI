@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Psychology
@@ -57,6 +58,7 @@ private data class ToolEntry(
 
 @Composable
 fun ToolsHubScreen(
+    onOpenMenu: () -> Unit = {},
     onNavigate: (String) -> Unit
 ) {
     val sem = LocalNexoraColors.current
@@ -89,18 +91,30 @@ fun ToolsHubScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "AI Tools & Studios",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    "Explore every Bhabona AI V2.0 capability",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = sem.cyan
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                androidx.compose.material3.IconButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier.testTag("tools_open_menu_button")
+                ) {
+                    Icon(Icons.Rounded.Menu, contentDescription = "Open menu", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "AI Tools & Studios",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        "Explore every Bhabona AI V2.0 capability",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = sem.cyan
+                    )
+                }
             }
         }
 

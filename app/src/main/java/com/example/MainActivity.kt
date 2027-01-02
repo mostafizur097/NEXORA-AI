@@ -33,8 +33,10 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -44,12 +46,15 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,6 +73,7 @@ import com.example.nexora.core.SavedCrashReport
 import com.example.nexora.core.configureAppCheck
 import com.example.nexora.ui.NexoraViewModel
 import com.example.nexora.ui.components.ApprovalDialog
+import com.example.nexora.ui.components.BhabonaDrawerContent
 import com.example.nexora.ui.components.NexoraAmbientBackdrop
 import com.example.nexora.ui.screens.AgentScreen
 import com.example.nexora.ui.screens.AutomationHistoryScreen
@@ -316,13 +322,47 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
     }
 
     val sem = LocalNexoraColors.current
+    val telemetry by vm.telemetry.collectAsStateWithLifecycle()
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
+    val openMenu: () -> Unit = {
+        drawerScope.launch { drawerState.open() }
+    }
+    val navigateFromDrawer: (String) -> Unit = { route ->
+        drawerScope.launch { drawerState.close() }
+        if (mainDestinations.any { it.route == route }) {
+            navController.navigate(route) {
+                popUpTo("home") { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        } else {
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
 
-    NexoraAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = showBottomBar,
+        drawerContent = {
+            BhabonaDrawerContent(
+                currentRoute = currentRoute,
+                userName = settings.userName,
+                modelName = settings.modelChoice.displayName,
+                darkTheme = settings.darkTheme,
+                isOnline = telemetry.isOnline,
+                onToggleTheme = { vm.setDarkTheme(!settings.darkTheme) },
+                onSelectRoute = navigateFromDrawer,
+                onClose = { drawerScope.launch { drawerState.close() } }
+            )
+        }
+    ) {
+        NexoraAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showBottomBar) {
                     Column {
@@ -381,28 +421,36 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
                             vm = vm,
                             messages = messages,
                             aiState = aiState,
+                            onOpenMenu = openMenu,
                             onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
                         )
                     }
                     composable("chat") {
-                        ChatScreen(vm = vm, aiState = aiState)
+                        ChatScreen(
+                            vm = vm,
+                            aiState = aiState,
+                            onOpenMenu = openMenu
+                        )
                     }
                     composable("agent") {
                         AgentScreen(
                             vm = vm,
                             tasks = tasks,
                             logs = logs,
+                            onOpenMenu = openMenu,
                             onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
                         )
                     }
                     composable("tools") {
                         ToolsHubScreen(
+                            onOpenMenu = openMenu,
                             onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
                         )
                     }
                     composable("profile") {
                         ProfileScreen(
                             vm = vm,
+                            onOpenMenu = openMenu,
                             onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } }
                         )
                     }
@@ -497,6 +545,7 @@ private fun NexoraAppRoot(vm: NexoraViewModel) {
                 }
             }
         }
+    }
     }
 
     pendingApproval?.let { approval ->
