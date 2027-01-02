@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,11 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -107,7 +106,7 @@ fun CallingScreen(
                     onValueChange = { dialNumber = it },
                     placeholder = { Text("Enter phone number...") },
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Rounded.Dialpad, contentDescription = null) },
+                    leadingIcon = { Icon(BhabonaIcons.Dialpad, contentDescription = null) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dial_number_input")
@@ -141,7 +140,7 @@ fun CallingScreen(
                         }
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Rounded.VolumeUp,
+                            BhabonaIcons.VolumeUp,
                             contentDescription = "Toggle speaker",
                             tint = if (speakerOn) sem.cyan else MaterialTheme.colorScheme.onSurface
                         )

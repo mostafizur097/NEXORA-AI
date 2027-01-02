@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.media.AudioManager
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
@@ -17,26 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccessibilityNew
-import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Brightness6
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.FlashlightOff
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.Flight
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.NetworkCell
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -108,12 +94,12 @@ fun ControlHubScreen(
         )
         val modules = listOf(
             Triple("calling", "Calling", Icons.Rounded.Call),
-            Triple("browser", "Browser", Icons.Rounded.Public),
-            Triple("productivity", "Assistant", Icons.Rounded.TaskAlt),
-            Triple("termux", "Termux", Icons.Rounded.Terminal),
+            Triple("browser", "Browser", BhabonaIcons.Public),
+            Triple("productivity", "Assistant", BhabonaIcons.TaskAlt),
+            Triple("termux", "Termux", BhabonaIcons.Terminal),
             Triple("research", "Research", Icons.Rounded.Search),
-            Triple("tasks", "Automation", Icons.Rounded.Checklist),
-            Triple("history", "Logs", Icons.Rounded.History),
+            Triple("tasks", "Automation", BhabonaIcons.Checklist),
+            Triple("history", "Logs", BhabonaIcons.History),
             Triple("settings", "Settings", Icons.Rounded.Settings)
         )
         modules.chunked(2).forEach { pair ->
@@ -160,7 +146,7 @@ fun ControlHubScreen(
                     modifier = Modifier.testTag("flashlight_toggle_button")
                 ) {
                     Icon(
-                        if (torchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
+                        if (torchOn) BhabonaIcons.FlashlightOn else BhabonaIcons.FlashlightOff,
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.padding(3.dp))
@@ -170,7 +156,7 @@ fun ControlHubScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = sem.cyan)
+                Icon(BhabonaIcons.VolumeUp, contentDescription = null, tint = sem.cyan)
                 Text(
                     "Media Volume: ${telemetry.mediaVolume}/${telemetry.maxMediaVolume}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -216,7 +202,7 @@ fun ControlHubScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.Brightness6, contentDescription = null, tint = sem.cyan)
+                    Icon(BhabonaIcons.Brightness6, contentDescription = null, tint = sem.cyan)
                     Text(
                         "Brightness (${(telemetry.brightness * 100) / 255}%)",
                         style = MaterialTheme.typography.bodyMedium,
@@ -254,14 +240,14 @@ fun ControlHubScreen(
             )
             Spacer(modifier = Modifier.height(10.dp))
             val shortcuts = listOf(
-                Triple("Wi-Fi", Icons.Rounded.Wifi, Settings.ACTION_WIFI_SETTINGS),
-                Triple("Bluetooth", Icons.Rounded.Bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS),
-                Triple("Mobile", Icons.Rounded.NetworkCell, Settings.ACTION_DATA_ROAMING_SETTINGS),
-                Triple("Airplane", Icons.Rounded.Flight, Settings.ACTION_AIRPLANE_MODE_SETTINGS),
+                Triple("Wi-Fi", BhabonaIcons.Wifi, Settings.ACTION_WIFI_SETTINGS),
+                Triple("Bluetooth", BhabonaIcons.Bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS),
+                Triple("Mobile", BhabonaIcons.NetworkCell, Settings.ACTION_DATA_ROAMING_SETTINGS),
+                Triple("Airplane", BhabonaIcons.Flight, Settings.ACTION_AIRPLANE_MODE_SETTINGS),
                 Triple("Location", Icons.Rounded.LocationOn, Settings.ACTION_LOCATION_SOURCE_SETTINGS),
-                Triple("Battery", Icons.Rounded.BatterySaver, Settings.ACTION_BATTERY_SAVER_SETTINGS),
+                Triple("Battery", BhabonaIcons.BatterySaver, Settings.ACTION_BATTERY_SAVER_SETTINGS),
                 Triple("DND / Notif", Icons.Rounded.Notifications, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS),
-                Triple("Display", Icons.Rounded.Brightness6, Settings.ACTION_DISPLAY_SETTINGS)
+                Triple("Display", BhabonaIcons.Brightness6, Settings.ACTION_DISPLAY_SETTINGS)
             )
             shortcuts.chunked(2).forEach { rowItems ->
                 Row(
@@ -301,7 +287,7 @@ fun ControlHubScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.AccessibilityNew, contentDescription = null, tint = sem.cyan)
+                    Icon(BhabonaIcons.AccessibilityNew, contentDescription = null, tint = sem.cyan)
                     Text("Screen Assistant", style = MaterialTheme.typography.titleMedium)
                 }
                 StatusPill(

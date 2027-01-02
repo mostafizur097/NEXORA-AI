@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -21,14 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChatBubble
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
@@ -259,9 +254,9 @@ private data class BottomNavDest(
 
 private val mainDestinations = listOf(
     BottomNavDest("home", "Home", Icons.Rounded.Home, Icons.Outlined.Home),
-    BottomNavDest("chat", "Chat", Icons.Rounded.ChatBubble, Icons.Outlined.ChatBubbleOutline),
-    BottomNavDest("agent", "Agent", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
-    BottomNavDest("tools", "Tools", Icons.Rounded.GridView, Icons.Outlined.GridView),
+    BottomNavDest("chat", "Chat", BhabonaIcons.ChatBubble, BhabonaIcons.ChatBubbleOutline),
+    BottomNavDest("agent", "Agent", BhabonaIcons.AutoAwesome, BhabonaIcons.AutoAwesomeOutlined),
+    BottomNavDest("tools", "Tools", BhabonaIcons.GridView, BhabonaIcons.GridViewOutlined),
     BottomNavDest("profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person)
 )
 

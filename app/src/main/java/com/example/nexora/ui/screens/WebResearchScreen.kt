@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
@@ -173,7 +173,7 @@ fun WebResearchScreen(
             if (report.isNotBlank()) {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = sem.cyan)
+                        Icon(BhabonaIcons.AutoAwesome, contentDescription = null, tint = sem.cyan)
                         Text("Gemini AI Research Report", style = MaterialTheme.typography.titleMedium, color = sem.cyan)
                     }
                     Spacer(modifier = Modifier.height(8.dp))

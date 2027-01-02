@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -172,7 +169,7 @@ fun OnboardingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.Translate, contentDescription = null, tint = sem.cyan)
+                    Icon(BhabonaIcons.Translate, contentDescription = null, tint = sem.cyan)
                     Text("Preferred Language / ভাষা", style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -226,19 +223,19 @@ fun OnboardingScreen(
 
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 OnboardingRow(
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = BhabonaIcons.AutoAwesome,
                     title = "Gemini AI Brain (No API Key)",
                     subtitle = "Secured with Firebase AI Logic & App Check + offline local commands."
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 OnboardingRow(
-                    icon = Icons.Rounded.Mic,
+                    icon = BhabonaIcons.Mic,
                     title = "Bengali & English Voice",
                     subtitle = "On-device SpeechRecognizer & TTS. Mic is only used when you tap."
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 OnboardingRow(
-                    icon = Icons.Rounded.Security,
+                    icon = BhabonaIcons.Security,
                     title = "Transparent Control & Privacy",
                     subtitle = "Calls, sensitive messages, and risky Termux commands always ask approval."
                 )

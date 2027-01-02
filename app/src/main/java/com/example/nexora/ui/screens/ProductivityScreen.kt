@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,13 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -130,7 +128,7 @@ fun ProductivityScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { vm.toggleTask(task) }) {
                                     Icon(
-                                        imageVector = if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                        imageVector = if (task.isCompleted) Icons.Rounded.CheckCircle else BhabonaIcons.RadioButtonUnchecked,
                                         contentDescription = "Toggle task",
                                         tint = if (task.isCompleted) sem.success else sem.cyan
                                     )
@@ -194,7 +192,7 @@ fun ProductivityScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.NoteAdd, contentDescription = null)
+                            Icon(BhabonaIcons.NoteAdd, contentDescription = null)
                             Spacer(modifier = Modifier.padding(3.dp))
                             Text("Save Note")
                         }
@@ -271,7 +269,7 @@ fun ProductivityScreen(
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.Sms, contentDescription = null)
+                                Icon(BhabonaIcons.Sms, contentDescription = null)
                                 Spacer(modifier = Modifier.padding(3.dp))
                                 Text("SMS Draft")
                             }

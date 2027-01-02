@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,11 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -98,7 +94,7 @@ fun SecurityScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(Icons.Rounded.Block, contentDescription = null, tint = sem.danger)
+                Icon(BhabonaIcons.Block, contentDescription = null, tint = sem.danger)
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Emergency Automation Stop", style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -132,7 +128,7 @@ fun SecurityScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.Key, contentDescription = null, tint = sem.cyan)
+                    Icon(BhabonaIcons.Key, contentDescription = null, tint = sem.cyan)
                     Text("Android Keystore Vault", style = MaterialTheme.typography.titleMedium)
                 }
                 StatusPill(
@@ -159,7 +155,7 @@ fun SecurityScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.Security, contentDescription = null, tint = sem.cyan)
+                    Icon(BhabonaIcons.Security, contentDescription = null, tint = sem.cyan)
                     Text("Permission Manager", style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -234,7 +230,7 @@ fun SecurityScreen(
                     onClick = { vm.exportAllData() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Download, contentDescription = null)
+                    Icon(BhabonaIcons.Download, contentDescription = null)
                     Spacer(modifier = Modifier.padding(3.dp))
                     Text("Export JSON")
                 }
@@ -243,7 +239,7 @@ fun SecurityScreen(
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = sem.danger)
                 ) {
-                    Icon(Icons.Rounded.DeleteForever, contentDescription = null)
+                    Icon(BhabonaIcons.DeleteForever, contentDescription = null)
                     Spacer(modifier = Modifier.padding(3.dp))
                     Text("Wipe Data")
                 }

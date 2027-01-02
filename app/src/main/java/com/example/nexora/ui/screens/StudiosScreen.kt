@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -24,16 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -97,7 +89,7 @@ fun CreativeStudioScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Palette, contentDescription = null, tint = sem.warning)
+                Icon(BhabonaIcons.Palette, contentDescription = null, tint = sem.warning)
                 Text(
                     "Note: Prompt engineering, scripts, storyboards & captions are live now. Direct AI video rendering and cloud image export require an external media API provider.",
                     style = MaterialTheme.typography.bodySmall,
@@ -136,7 +128,7 @@ fun CreativeStudioScreen(
             enabled = !running && idea.isNotBlank(),
             modifier = Modifier.fillMaxWidth().testTag("creative_generate_button")
         ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(BhabonaIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Generate $selectedMode")
         }
@@ -218,7 +210,7 @@ fun DocumentStudioScreen(
                     onClick = { openDocLauncher.launch(arrayOf("text/*", "application/json", "image/*")) },
                     modifier = Modifier.weight(1f).testTag("doc_pick_file_button")
                 ) {
-                    Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(BhabonaIcons.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Pick Text File", maxLines = 1, softWrap = false)
                 }
@@ -226,7 +218,7 @@ fun DocumentStudioScreen(
                     onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(BhabonaIcons.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Pick Photo", maxLines = 1, softWrap = false)
                 }
@@ -288,7 +280,7 @@ fun DocumentStudioScreen(
             enabled = !running && (docText.isNotBlank() || docBitmap != null),
             modifier = Modifier.fillMaxWidth().testTag("doc_analyze_button")
         ) {
-            Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(BhabonaIcons.Description, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Analyze with Gemini")
         }
@@ -352,7 +344,7 @@ fun DeveloperStudioScreen(
             enabled = !running && codeInput.isNotBlank(),
             modifier = Modifier.fillMaxWidth().testTag("dev_run_button")
         ) {
-            Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(BhabonaIcons.Code, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("$selectedMode ($selectedLang)")
         }
@@ -386,7 +378,7 @@ fun CyberLabScreen(
     ) {
         GlassCard(borderColor = sem.success.copy(alpha = 0.4f), modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Shield, contentDescription = null, tint = sem.success)
+                Icon(BhabonaIcons.Shield, contentDescription = null, tint = sem.success)
                 Text(
                     "Educational & defensive use only: learn secure coding, OWASP mitigations, Linux hardening, networking concepts, and log triage for authorized systems.",
                     style = MaterialTheme.typography.bodySmall,
@@ -425,7 +417,7 @@ fun CyberLabScreen(
             enabled = !running && query.isNotBlank(),
             modifier = Modifier.fillMaxWidth().testTag("cyber_learn_button")
         ) {
-            Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(BhabonaIcons.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Learn & Analyze")
         }
@@ -471,7 +463,7 @@ private fun StudioScaffold(
                             Text("Generating response...", style = MaterialTheme.typography.bodyMedium, color = sem.cyan)
                         }
                         OutlinedButton(onClick = onStop) {
-                            Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(BhabonaIcons.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Stop")
                         }
@@ -494,7 +486,7 @@ private fun StudioScaffold(
                                 }
                                 vm.showBanner("Copied result.")
                             }) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = sem.cyan, modifier = Modifier.size(18.dp))
+                                Icon(BhabonaIcons.ContentCopy, contentDescription = "Copy", tint = sem.cyan, modifier = Modifier.size(18.dp))
                             }
                             IconButton(onClick = { SystemUtils.shareText(context, title, output) }) {
                                 Icon(Icons.Rounded.Share, contentDescription = "Share", tint = sem.cyan, modifier = Modifier.size(18.dp))

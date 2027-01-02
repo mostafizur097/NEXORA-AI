@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,15 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.StopCircle
-import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -124,7 +118,7 @@ fun AgentScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        Icons.Rounded.StopCircle,
+                        BhabonaIcons.StopCircle,
                         contentDescription = null,
                         tint = if (settings.emergencyStopActive) sem.danger else sem.warning
                     )
@@ -160,7 +154,7 @@ fun AgentScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf("Planner" to Icons.Rounded.AutoAwesome, "Tasks (${tasks.count { !it.isCompleted }})" to Icons.Rounded.TaskAlt, "Logs (${logs.size})" to Icons.Rounded.History)
+            listOf("Planner" to BhabonaIcons.AutoAwesome, "Tasks (${tasks.count { !it.isCompleted }})" to BhabonaIcons.TaskAlt, "Logs (${logs.size})" to BhabonaIcons.History)
                 .forEachIndexed { idx, (label, icon) ->
                     val selected = activeTab == idx
                     Surface(
@@ -223,7 +217,7 @@ fun AgentScreen(
                                     }
                                 }
                                 OutlinedButton(onClick = { onNavigate("security") }) {
-                                    Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(BhabonaIcons.Security, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text("Allowlist")
                                 }
@@ -257,7 +251,7 @@ fun AgentScreen(
                                     onClick = { vm.applyPlanToTasks() },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.PlaylistAddCheck, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(BhabonaIcons.PlaylistAddCheck, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text("Save Steps to Tasks")
                                 }
@@ -287,7 +281,7 @@ fun AgentScreen(
                             GlassCard(onClick = { vm.toggleTask(task) }, modifier = Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Icon(
-                                        if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                        if (task.isCompleted) Icons.Rounded.CheckCircle else BhabonaIcons.RadioButtonUnchecked,
                                         contentDescription = "Toggle task",
                                         tint = if (task.isCompleted) sem.success else sem.neonPurple
                                     )

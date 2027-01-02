@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,10 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -90,7 +87,7 @@ fun TaskPlannerScreen(
                         .testTag("planner_generate_button")
                 ) {
                     if (loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    else Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
+                    else Icon(BhabonaIcons.AutoAwesome, contentDescription = null)
                     Spacer(modifier = Modifier.padding(4.dp))
                     Text(if (loading) "Planning..." else "Generate Multi-Step Plan")
                 }
@@ -125,7 +122,7 @@ fun TaskPlannerScreen(
                         onClick = { vm.applyPlanToTasks() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.PlaylistAddCheck, contentDescription = null)
+                        Icon(BhabonaIcons.PlaylistAddCheck, contentDescription = null)
                         Spacer(modifier = Modifier.padding(3.dp))
                         Text("Save All Steps to Tasks")
                     }
@@ -151,14 +148,14 @@ fun AutomationHistoryScreen(
             onBack = onBack,
             trailing = {
                 IconButton(onClick = { vm.clearLogs() }) {
-                    Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear logs", tint = sem.danger)
+                    Icon(BhabonaIcons.DeleteSweep, contentDescription = "Clear logs", tint = sem.danger)
                 }
             }
         )
 
         if (logs.isEmpty()) {
             EmptyStatePanel(
-                icon = Icons.Rounded.History,
+                icon = BhabonaIcons.History,
                 title = "No automation logs yet",
                 message = "Every executed command, AI chat, approval, or blocked action appears here transparently."
             )

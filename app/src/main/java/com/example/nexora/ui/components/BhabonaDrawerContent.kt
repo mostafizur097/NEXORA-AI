@@ -24,30 +24,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -107,45 +88,45 @@ fun BhabonaDrawerContent(
             heading = "CORE WORKSPACE",
             items = listOf(
                 DrawerMenuItem("home", "Home Dashboard", "Companion & quick actions", Icons.Rounded.Home, sem.neonPurple),
-                DrawerMenuItem("chat", "AI Chat", "Multi-chat, streaming & photos", Icons.Rounded.ChatBubble, sem.cyan),
-                DrawerMenuItem("agent", "Personal Agent", "Goal planner, tasks & logs", Icons.Rounded.AutoAwesome, sem.electricBlue),
-                DrawerMenuItem("tools", "All Tools Hub", "Browse every V2.0 module", Icons.Rounded.GridView, sem.success)
+                DrawerMenuItem("chat", "AI Chat", "Multi-chat, streaming & photos", BhabonaIcons.ChatBubble, sem.cyan),
+                DrawerMenuItem("agent", "Personal Agent", "Goal planner, tasks & logs", BhabonaIcons.AutoAwesome, sem.electricBlue),
+                DrawerMenuItem("tools", "All Tools Hub", "Browse every V2.0 module", BhabonaIcons.GridView, sem.success)
             )
         ),
         DrawerSection(
             heading = "AI INTELLIGENCE STUDIOS",
             items = listOf(
-                DrawerMenuItem("voice", "Voice Assistant", "BN/EN STT & female/male TTS", Icons.Rounded.Mic, sem.neonPurple),
-                DrawerMenuItem("creative", "Creative Studio", "Scripts, prompts & captions", Icons.Rounded.Palette, sem.cyan),
-                DrawerMenuItem("documents", "Document AI", "Analyze files & images", Icons.Rounded.Description, sem.electricBlue),
-                DrawerMenuItem("developer", "Developer Studio", "Generate, debug & optimize code", Icons.Rounded.Code, sem.success),
-                DrawerMenuItem("research", "AI Web Research", "Live DNS/HTTP + AI summary", Icons.Rounded.Public, sem.cyan),
-                DrawerMenuItem("cyber", "Cybersecurity Lab", "Defensive OWASP & Linux study", Icons.Rounded.Shield, sem.warning)
+                DrawerMenuItem("voice", "Voice Assistant", "BN/EN STT & female/male TTS", BhabonaIcons.Mic, sem.neonPurple),
+                DrawerMenuItem("creative", "Creative Studio", "Scripts, prompts & captions", BhabonaIcons.Palette, sem.cyan),
+                DrawerMenuItem("documents", "Document AI", "Analyze files & images", BhabonaIcons.Description, sem.electricBlue),
+                DrawerMenuItem("developer", "Developer Studio", "Generate, debug & optimize code", BhabonaIcons.Code, sem.success),
+                DrawerMenuItem("research", "AI Web Research", "Live DNS/HTTP + AI summary", BhabonaIcons.Public, sem.cyan),
+                DrawerMenuItem("cyber", "Cybersecurity Lab", "Defensive OWASP & Linux study", BhabonaIcons.Shield, sem.warning)
             )
         ),
         DrawerSection(
             heading = "PRODUCTIVITY & MEMORY",
             items = listOf(
-                DrawerMenuItem("productivity", "Notes & Tasks", "Daily notes & smart checklists", Icons.Rounded.EditNote, sem.neonPurple),
-                DrawerMenuItem("tasks", "Task Planner", "Break goals into steps", Icons.AutoMirrored.Rounded.PlaylistAddCheck, sem.cyan),
-                DrawerMenuItem("memory", "Personal AI Memory", "View, edit & control context", Icons.Rounded.Psychology, sem.electricBlue)
+                DrawerMenuItem("productivity", "Notes & Tasks", "Daily notes & smart checklists", BhabonaIcons.EditNote, sem.neonPurple),
+                DrawerMenuItem("tasks", "Task Planner", "Break goals into steps", BhabonaIcons.PlaylistAddCheck, sem.cyan),
+                DrawerMenuItem("memory", "Personal AI Memory", "View, edit & control context", BhabonaIcons.Psychology, sem.electricBlue)
             )
         ),
         DrawerSection(
             heading = "DEVICE & SYSTEM CONTROL",
             items = listOf(
-                DrawerMenuItem("control", "Control Center", "Torch, volume, brightness & apps", Icons.Rounded.Dashboard, sem.electricBlue),
+                DrawerMenuItem("control", "Control Center", "Torch, volume, brightness & apps", BhabonaIcons.Dashboard, sem.electricBlue),
                 DrawerMenuItem("calling", "Calling Center", "Aliases & approved dialer", Icons.Rounded.Call, sem.success),
-                DrawerMenuItem("browser", "Browser Agent", "Web viewer & page summary", Icons.Rounded.Language, sem.cyan),
-                DrawerMenuItem("termux", "Termux Bridge", "Rootless command handoff", Icons.Rounded.Terminal, sem.warning),
-                DrawerMenuItem("history", "Automation Logs", "Inspect all executed actions", Icons.Rounded.History, sem.neonPurple)
+                DrawerMenuItem("browser", "Browser Agent", "Web viewer & page summary", BhabonaIcons.Language, sem.cyan),
+                DrawerMenuItem("termux", "Termux Bridge", "Rootless command handoff", BhabonaIcons.Terminal, sem.warning),
+                DrawerMenuItem("history", "Automation Logs", "Inspect all executed actions", BhabonaIcons.History, sem.neonPurple)
             )
         ),
         DrawerSection(
             heading = "ACCOUNT & SECURITY",
             items = listOf(
                 DrawerMenuItem("profile", "Profile & Stats", "Usage metrics & status matrix", Icons.Rounded.Person, sem.cyan),
-                DrawerMenuItem("security", "Security & Privacy", "Allowlist, Keystore & safety", Icons.Rounded.Security, sem.danger),
+                DrawerMenuItem("security", "Security & Privacy", "Allowlist, Keystore & safety", BhabonaIcons.Security, sem.danger),
                 DrawerMenuItem("settings", "Settings & AI Config", "Models, language & commands", Icons.Rounded.Settings, sem.electricBlue)
             )
         )
@@ -231,7 +212,7 @@ fun BhabonaDrawerContent(
                             modifier = Modifier.testTag("drawer_theme_toggle")
                         ) {
                             Icon(
-                                imageVector = if (darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                imageVector = if (darkTheme) BhabonaIcons.LightMode else BhabonaIcons.DarkMode,
                                 contentDescription = "Toggle theme",
                                 tint = sem.cyan,
                                 modifier = Modifier.size(20.dp)

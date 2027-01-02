@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,17 +19,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -171,7 +165,7 @@ fun ProfileScreen(
         item {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
+                    Icon(BhabonaIcons.AutoAwesome, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
                     Text("Usage Statistics (Local)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -208,7 +202,7 @@ fun ProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.Memory, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
+                        Icon(BhabonaIcons.Memory, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
                         Text("Use Long-Term Memory", style = MaterialTheme.typography.bodyMedium)
                     }
                     Switch(checked = settings.memoryEnabled, onCheckedChange = { vm.setMemoryEnabled(it) })
@@ -227,7 +221,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { vm.setVoicePersona(VoicePersona.SWEET_FEMALE) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(BhabonaIcons.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Female Voice", maxLines = 1, softWrap = false)
                     }
@@ -250,7 +244,7 @@ fun ProfileScreen(
                         Text("Settings")
                     }
                     OutlinedButton(onClick = { onNavigate("security") }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(BhabonaIcons.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Security")
                     }
@@ -258,7 +252,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { vm.exportAllData() }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(BhabonaIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Export JSON")
                     }
@@ -268,7 +262,7 @@ fun ProfileScreen(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = sem.danger),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(BhabonaIcons.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Wipe Local")
                     }
@@ -282,7 +276,7 @@ fun ProfileScreen(
         item {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = sem.warning, modifier = Modifier.size(18.dp))
+                    Icon(BhabonaIcons.WorkspacePremium, contentDescription = null, tint = sem.warning, modifier = Modifier.size(18.dp))
                     Text("Membership Tiers (Preview)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(modifier = Modifier.height(6.dp))

@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -109,7 +108,7 @@ fun MemoryScreen(
                     onClick = { vm.exportAllData() },
                     modifier = Modifier.testTag("export_memory_button")
                 ) {
-                    Icon(Icons.Rounded.Download, contentDescription = "Export data", tint = sem.cyan)
+                    Icon(BhabonaIcons.Download, contentDescription = "Export data", tint = sem.cyan)
                 }
             }
 
@@ -152,7 +151,7 @@ fun MemoryScreen(
 
             if (filtered.isEmpty()) {
                 EmptyStatePanel(
-                    icon = Icons.Rounded.Psychology,
+                    icon = BhabonaIcons.Psychology,
                     title = "No memories yet",
                     message = "Tap + to save preferences, rules, or facts that Bhabona Ai should remember locally."
                 )

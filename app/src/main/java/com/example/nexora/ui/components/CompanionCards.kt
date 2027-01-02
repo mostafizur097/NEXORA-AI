@@ -24,18 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -126,7 +114,7 @@ fun CompanionClockPrivacyRow(
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
-                    Icons.Rounded.CalendarToday,
+                    BhabonaIcons.CalendarToday,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(13.dp)
@@ -153,7 +141,7 @@ fun CompanionClockPrivacyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    Icons.Rounded.Shield,
+                    BhabonaIcons.Shield,
                     contentDescription = "Private Space",
                     tint = sem.cyan,
                     modifier = Modifier.size(20.dp)
@@ -261,7 +249,7 @@ fun CompanionHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
-                    Icons.Rounded.AutoAwesome,
+                    BhabonaIcons.AutoAwesome,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp)
@@ -401,7 +389,7 @@ fun CompanionHeroCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (orbMode == OrbMode.LISTENING) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                            imageVector = if (orbMode == OrbMode.LISTENING) BhabonaIcons.Stop else BhabonaIcons.Mic,
                             contentDescription = if (orbMode == OrbMode.LISTENING) "Stop listening" else "Talk to Bhabona",
                             tint = Color.White,
                             modifier = Modifier.size(28.dp)
@@ -442,7 +430,7 @@ fun CompanionHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Icon(
-                            imageVector = if (autoSpeakEnabled) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                            imageVector = if (autoSpeakEnabled) BhabonaIcons.VolumeUp else BhabonaIcons.VolumeOff,
                             contentDescription = "Auto voice toggle",
                             tint = if (autoSpeakEnabled) sem.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
@@ -573,7 +561,7 @@ fun QuickControlsGridCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    Icons.Rounded.AutoAwesome,
+                    BhabonaIcons.AutoAwesome,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
@@ -602,12 +590,12 @@ fun QuickControlsGridCard(
         }
         Spacer(modifier = Modifier.height(12.dp))
         val tiles = listOf(
-            Triple("research", "Search", Icons.Rounded.Public),
-            Triple("creative", "Create", Icons.Rounded.AutoAwesome),
-            Triple("developer", "Code", Icons.Rounded.Terminal),
-            Triple("voice", "Voice", Icons.Rounded.Mic),
-            Triple("documents", "Docs", Icons.Rounded.EditNote),
-            Triple("tools", "More", Icons.Rounded.TaskAlt)
+            Triple("research", "Search", BhabonaIcons.Public),
+            Triple("creative", "Create", BhabonaIcons.AutoAwesome),
+            Triple("developer", "Code", BhabonaIcons.Terminal),
+            Triple("voice", "Voice", BhabonaIcons.Mic),
+            Triple("documents", "Docs", BhabonaIcons.EditNote),
+            Triple("tools", "More", BhabonaIcons.TaskAlt)
         )
         tiles.chunked(3).forEachIndexed { rowIdx, row ->
             if (rowIdx > 0) Spacer(modifier = Modifier.height(8.dp))

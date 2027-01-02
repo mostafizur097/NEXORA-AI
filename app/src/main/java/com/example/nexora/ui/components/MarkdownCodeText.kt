@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -97,7 +95,7 @@ fun MarkdownCodeText(
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     Icon(
-                                        Icons.Rounded.Code,
+                                        BhabonaIcons.Code,
                                         contentDescription = null,
                                         tint = sem.cyan,
                                         modifier = Modifier.size(14.dp)
@@ -119,7 +117,7 @@ fun MarkdownCodeText(
                                     }
                                 ) {
                                     Icon(
-                                        Icons.Rounded.ContentCopy,
+                                        BhabonaIcons.ContentCopy,
                                         contentDescription = "Copy code",
                                         tint = sem.cyan,
                                         modifier = Modifier.size(16.dp)

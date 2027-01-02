@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.webkit.WebChromeClient
@@ -23,9 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -99,7 +98,7 @@ fun BrowserScreen(
             onBack = onBack,
             trailing = {
                 IconButton(onClick = { SystemUtils.openExternalUrl(context, urlInput) }) {
-                    Icon(Icons.Rounded.OpenInBrowser, contentDescription = "Open external browser", tint = sem.cyan)
+                    Icon(BhabonaIcons.OpenInBrowser, contentDescription = "Open external browser", tint = sem.cyan)
                 }
             }
         )
@@ -158,7 +157,7 @@ fun BrowserScreen(
                 },
                 modifier = Modifier.testTag("browser_summarize_button")
             ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(BhabonaIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.padding(3.dp))
                 Text("Summarize")
             }

@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -35,23 +36,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Archive
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -179,7 +171,7 @@ fun ChatScreen(
                 onClick = { showHistorySheet = true },
                 modifier = Modifier.testTag("chat_history_button")
             ) {
-                Icon(Icons.Rounded.History, contentDescription = "Conversations", tint = MaterialTheme.colorScheme.onSurface)
+                Icon(BhabonaIcons.History, contentDescription = "Conversations", tint = MaterialTheme.colorScheme.onSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -196,7 +188,7 @@ fun ChatScreen(
                     )
                     if (activeThread?.isTemporary == true) {
                         Icon(
-                            Icons.Rounded.VisibilityOff,
+                            BhabonaIcons.VisibilityOff,
                             contentDescription = "Temporary chat",
                             tint = sem.warning,
                             modifier = Modifier.size(15.dp)
@@ -270,7 +262,7 @@ fun ChatScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = sem.warning, modifier = Modifier.size(13.dp))
+                    Icon(BhabonaIcons.VisibilityOff, contentDescription = null, tint = sem.warning, modifier = Modifier.size(13.dp))
                     Text("Temp Chat", style = MaterialTheme.typography.labelSmall, color = sem.warning, maxLines = 1, softWrap = false)
                 }
             }
@@ -409,7 +401,7 @@ fun ChatScreen(
                     },
                     modifier = Modifier.testTag("chat_attach_image_button")
                 ) {
-                    Icon(Icons.Rounded.Image, contentDescription = "Attach image", tint = sem.cyan)
+                    Icon(BhabonaIcons.Image, contentDescription = "Attach image", tint = sem.cyan)
                 }
                 Box(
                     modifier = Modifier
@@ -447,7 +439,7 @@ fun ChatScreen(
                             .testTag("chat_stop_button")
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Stop, contentDescription = "Stop", tint = Color.White)
+                            Icon(BhabonaIcons.Stop, contentDescription = "Stop", tint = Color.White)
                         }
                     }
                 } else {
@@ -552,20 +544,20 @@ fun ChatScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                             if (thread.isPinned) {
-                                                Icon(Icons.Rounded.PushPin, contentDescription = "Pinned", tint = sem.cyan, modifier = Modifier.size(14.dp))
+                                                Icon(BhabonaIcons.PushPin, contentDescription = "Pinned", tint = sem.cyan, modifier = Modifier.size(14.dp))
                                             }
                                             Text(thread.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                         Text("${thread.messages.size} messages", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     IconButton(onClick = { vm.togglePinChat(thread.id) }) {
-                                        Icon(Icons.Rounded.PushPin, contentDescription = "Pin", tint = if (thread.isPinned) sem.cyan else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                        Icon(BhabonaIcons.PushPin, contentDescription = "Pin", tint = if (thread.isPinned) sem.cyan else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     }
                                     IconButton(onClick = { renameTarget = thread }) {
                                         Icon(Icons.Rounded.Edit, contentDescription = "Rename", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     }
                                     IconButton(onClick = { vm.toggleArchiveChat(thread.id) }) {
-                                        Icon(Icons.Rounded.Archive, contentDescription = "Archive", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                        Icon(BhabonaIcons.Archive, contentDescription = "Archive", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                     }
                                     IconButton(onClick = { vm.deleteChat(thread.id) }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = sem.danger, modifier = Modifier.size(18.dp))
@@ -645,7 +637,7 @@ private fun ChatEmptyHero(onPickPrompt: (String) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(16.dp))
+                    Icon(BhabonaIcons.AutoAwesome, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(16.dp))
                     Text(prompt, style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -723,10 +715,10 @@ private fun V2ChatBubble(
                             if (message.modelUsed != "streaming") {
                                 Row {
                                     IconButton(onClick = onSpeak) {
-                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Speak", tint = sem.cyan, modifier = Modifier.size(18.dp))
+                                        Icon(BhabonaIcons.VolumeUp, contentDescription = "Speak", tint = sem.cyan, modifier = Modifier.size(18.dp))
                                     }
                                     IconButton(onClick = onCopy) {
-                                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
+                                        Icon(BhabonaIcons.ContentCopy, contentDescription = "Copy", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
                                     }
                                     IconButton(onClick = onShare) {
                                         Icon(Icons.Rounded.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))

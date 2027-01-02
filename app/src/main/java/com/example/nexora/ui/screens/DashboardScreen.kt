@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,16 +33,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -255,7 +250,7 @@ fun DashboardScreen(
                     modifier = Modifier.testTag("clear_chat_button")
                 ) {
                     Icon(
-                        Icons.Rounded.DeleteSweep,
+                        BhabonaIcons.DeleteSweep,
                         contentDescription = "Clear chat",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -678,7 +673,7 @@ private fun QuickTaskRow(task: TaskItemEntity, onToggle: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                imageVector = if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                imageVector = if (task.isCompleted) Icons.Rounded.CheckCircle else BhabonaIcons.RadioButtonUnchecked,
                 contentDescription = "Toggle task",
                 tint = if (task.isCompleted) sem.success else MaterialTheme.colorScheme.primary
             )
@@ -755,7 +750,7 @@ private fun AiErrorCard(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(Icons.Rounded.ErrorOutline, contentDescription = "Error", tint = sem.danger)
+                Icon(BhabonaIcons.ErrorOutline, contentDescription = "Error", tint = sem.danger)
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
@@ -854,7 +849,7 @@ private fun CompanionComposerBar(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                        imageVector = if (isListening) BhabonaIcons.Stop else BhabonaIcons.Mic,
                         contentDescription = if (isListening) "Stop listening" else "Voice command",
                         tint = if (isListening) Color.White else MaterialTheme.colorScheme.primary
                     )
@@ -1014,7 +1009,7 @@ private fun ChatBubble(
                                         modifier = Modifier.testTag("speak_reply_button")
                                     ) {
                                         Icon(
-                                            Icons.AutoMirrored.Rounded.VolumeUp,
+                                            BhabonaIcons.VolumeUp,
                                             contentDescription = "Speak reply",
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)

@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,22 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,23 +51,23 @@ fun ToolsHubScreen(
     val sem = LocalNexoraColors.current
 
     val aiStudios = listOf(
-        ToolEntry("voice", "Voice Assistant", "Sweet female & male personas, BN/EN STT + TTS", Icons.Rounded.Mic, sem.neonPurple),
-        ToolEntry("creative", "Creative Studio", "Scripts, storyboards, captions & image prompts", Icons.Rounded.Palette, sem.cyan),
-        ToolEntry("documents", "Document AI", "Analyze TXT/CSV/JSON files & images via Gemini", Icons.Rounded.Description, sem.electricBlue),
-        ToolEntry("developer", "Developer Studio", "Code generation, debug, explain & optimize", Icons.Rounded.Code, sem.success),
-        ToolEntry("research", "AI Web Research", "Real DNS/HTTP check + Gemini summary", Icons.Rounded.Public, sem.cyan),
-        ToolEntry("cyber", "Cybersecurity Lab", "Defensive OWASP, Linux, Nmap & log analysis", Icons.Rounded.Shield, sem.warning)
+        ToolEntry("voice", "Voice Assistant", "Sweet female & male personas, BN/EN STT + TTS", BhabonaIcons.Mic, sem.neonPurple),
+        ToolEntry("creative", "Creative Studio", "Scripts, storyboards, captions & image prompts", BhabonaIcons.Palette, sem.cyan),
+        ToolEntry("documents", "Document AI", "Analyze TXT/CSV/JSON files & images via Gemini", BhabonaIcons.Description, sem.electricBlue),
+        ToolEntry("developer", "Developer Studio", "Code generation, debug, explain & optimize", BhabonaIcons.Code, sem.success),
+        ToolEntry("research", "AI Web Research", "Real DNS/HTTP check + Gemini summary", BhabonaIcons.Public, sem.cyan),
+        ToolEntry("cyber", "Cybersecurity Lab", "Defensive OWASP, Linux, Nmap & log analysis", BhabonaIcons.Shield, sem.warning)
     )
 
     val workspaceTools = listOf(
-        ToolEntry("productivity", "Notes & Tasks", "Personal notes, checklists & daily planner", Icons.Rounded.EditNote, sem.neonPurple),
-        ToolEntry("memory", "AI Memory", "Search, edit, delete & control context", Icons.Rounded.Psychology, sem.cyan),
-        ToolEntry("control", "Control Center", "Torch, volume, brightness, ringer & apps", Icons.Rounded.Dashboard, sem.electricBlue),
+        ToolEntry("productivity", "Notes & Tasks", "Personal notes, checklists & daily planner", BhabonaIcons.EditNote, sem.neonPurple),
+        ToolEntry("memory", "AI Memory", "Search, edit, delete & control context", BhabonaIcons.Psychology, sem.cyan),
+        ToolEntry("control", "Control Center", "Torch, volume, brightness, ringer & apps", BhabonaIcons.Dashboard, sem.electricBlue),
         ToolEntry("calling", "Calling Center", "Contact aliases & approved dialer handoff", Icons.Rounded.Call, sem.success),
-        ToolEntry("browser", "Browser Agent", "In-app web browsing & page AI summary", Icons.Rounded.Language, sem.cyan),
-        ToolEntry("termux", "Termux Bridge", "Rootless command handoff with safety gate", Icons.Rounded.Terminal, sem.warning),
-        ToolEntry("security", "Security & Privacy", "Allowlist, Keystore status & data controls", Icons.Rounded.Security, sem.danger),
-        ToolEntry("history", "Automation Logs", "Inspect all AI & device execution records", Icons.Rounded.History, sem.electricBlue)
+        ToolEntry("browser", "Browser Agent", "In-app web browsing & page AI summary", BhabonaIcons.Language, sem.cyan),
+        ToolEntry("termux", "Termux Bridge", "Rootless command handoff with safety gate", BhabonaIcons.Terminal, sem.warning),
+        ToolEntry("security", "Security & Privacy", "Allowlist, Keystore status & data controls", BhabonaIcons.Security, sem.danger),
+        ToolEntry("history", "Automation Logs", "Inspect all AI & device execution records", BhabonaIcons.History, sem.electricBlue)
     )
 
     LazyColumn(
@@ -120,7 +107,7 @@ fun ToolsHubScreen(
 
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Icon(BhabonaIcons.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Text("Intelligence Studios", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
         }

@@ -1,5 +1,6 @@
 package com.example.nexora.ui.screens
 
+import com.example.nexora.ui.components.BhabonaIcons
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,12 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -290,7 +285,7 @@ fun VoiceAssistantScreen(
                 )
             ) {
                 Icon(
-                    if (voiceState.isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                    if (voiceState.isListening) BhabonaIcons.Stop else BhabonaIcons.Mic,
                     contentDescription = null
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -314,7 +309,7 @@ fun VoiceAssistantScreen(
                     .testTag("voice_test_tts_button")
             ) {
                 Icon(
-                    if (voiceState.isSpeaking) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                    if (voiceState.isSpeaking) BhabonaIcons.VolumeOff else BhabonaIcons.VolumeUp,
                     contentDescription = null,
                     tint = sem.cyan
                 )
@@ -334,7 +329,7 @@ fun VoiceAssistantScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = sem.cyan)
+                Icon(BhabonaIcons.GraphicEq, contentDescription = null, tint = sem.cyan)
                 Text(
                     "কণ্ঠের ধরন (Voice Persona)",
                     style = MaterialTheme.typography.titleMedium,
@@ -387,7 +382,7 @@ fun VoiceAssistantScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
+                    Icon(BhabonaIcons.RecordVoiceOver, contentDescription = null, tint = sem.cyan, modifier = Modifier.size(18.dp))
                     Text(
                         "ফোনের নারী/অন্যান্য কণ্ঠ বাছাই করুন",
                         style = MaterialTheme.typography.bodySmall,
